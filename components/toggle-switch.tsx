@@ -1,18 +1,22 @@
-import React from 'react';
-import { View, Pressable } from 'react-native';
+import { colors } from "@/theme/constants";
+import React from "react";
+import { Pressable } from "react-native";
 import Animated, {
+  interpolateColor,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
-  interpolateColor,
-} from 'react-native-reanimated';
+} from "react-native-reanimated";
 
 interface ToggleSwitchProps {
   value: boolean;
   onValueChange: (value: boolean) => void;
 }
 
-export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({ value, onValueChange }) => {
+export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
+  value,
+  onValueChange,
+}) => {
   const translateX = useSharedValue(value ? 1 : 0);
 
   React.useEffect(() => {
@@ -23,20 +27,17 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({ value, onValueChange
   }, [value]);
 
   const animatedTrackStyle = useAnimatedStyle(() => {
-    // For dark mode, use different colors
-    const offColor = '#334155'; // slate-700
-    const onColor = '#2badee'; // primary
     const backgroundColor = interpolateColor(
       translateX.value,
       [0, 1],
-      [offColor, onColor]
+      [colors.offColor, colors.onColor]
     );
     return { backgroundColor };
   });
 
   const animatedThumbStyle = useAnimatedStyle(() => {
     return {
-      transform: [{ translateX: translateX.value * 20 }], // 20px is the width difference
+      transform: [{ translateX: translateX.value * 20 }],
     };
   });
 
@@ -54,4 +55,3 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({ value, onValueChange
     </Pressable>
   );
 };
-

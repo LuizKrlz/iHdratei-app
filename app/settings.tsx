@@ -1,8 +1,12 @@
-import { SegmentedControl } from "@/components/SegmentedControl";
-import { TimePicker } from "@/components/TimePicker";
-import { ToggleSwitch } from "@/components/ToggleSwitch";
+import { SegmentedControl } from "@/components/segmented-control";
+import { RemindersSection } from "@/components/settings/reminders-section";
+import { useGetSettings } from "@/hooks/use-get-settings";
+import { useUpdateSettings } from "@/hooks/use-update-settings";
+import { mlToOz } from "@/utils/formatting";
 import { MaterialIcons } from "@expo/vector-icons";
-import React, { useEffect, useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import React, { useEffect } from "react";
+import { Controller, useForm } from "react-hook-form";
 import {
   Alert,
   Pressable,
@@ -12,101 +16,95 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useWater } from "./context/WaterContext";
+import { z } from "zod";
+
+const settingsSchema = z.object({
+  dailyGoal: z
+    .string()
+    .min(1, "Goal is required")
+    .refine(
+      (val) => {
+        const num = parseFloat(val);
+        return !isNaN(num) && num > 0 && num <= 10000;
+      },
+      { message: "Goal must be between 1 and 10000" }
+    ),
+  selectedUnit: z.enum(["ml", "oz"]),
+  remindersEnabled: z.boolean(),
+  frequency: z.number().min(1).max(4),
+  wakeUpTime: z
+    .string()
+    .regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Invalid time format (HH:mm)"),
+  bedTime: z
+    .string()
+    .regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Invalid time format (HH:mm)"),
+});
+
+type SettingsFormData = z.infer<typeof settingsSchema>;
 
 export default function Settings() {
-  const { getGoal, setDailyGoal, unit, setUnit, reminders, setReminders } =
-    useWater();
+  const {
+    goal: goalMl,
+    unit,
+    enable_reminder,
+    frequency,
+    wake_up_time,
+    bed_time,
+    loadSettings,
+  } = useGetSettings();
+  const { updateSettings } = useUpdateSettings();
 
-  const [dailyGoal, setDailyGoalLocal] = useState(getGoal().toString());
-  const [selectedUnit, setSelectedUnit] = useState<"ml" | "oz">(unit);
-  const [remindersEnabled, setRemindersEnabled] = useState(reminders.enabled);
-  const [frequency, setFrequency] = useState(reminders.frequency);
-  const [wakeUpTime, setWakeUpTime] = useState(reminders.wakeUpTime);
-  const [bedtime, setBedtime] = useState(reminders.bedtime);
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    watch,
+    reset,
+    formState: { errors },
+  } = useForm<SettingsFormData>({
+    resolver: zodResolver(settingsSchema),
+    defaultValues: {
+      dailyGoal: unit === "oz" ? mlToOz(goalMl).toString() : goalMl.toString(),
+      selectedUnit: unit,
+      remindersEnabled: enable_reminder,
+      frequency: frequency,
+      wakeUpTime: wake_up_time,
+      bedTime: bed_time,
+    },
+  });
 
+  const selectedUnit = watch("selectedUnit");
+  const dailyGoal = watch("dailyGoal");
+
+  // Load settings when they change
   useEffect(() => {
-    setDailyGoalLocal(getGoal().toString());
-    setSelectedUnit(unit);
-    setRemindersEnabled(reminders.enabled);
-    setFrequency(reminders.frequency);
-    setWakeUpTime(reminders.wakeUpTime);
-    setBedtime(reminders.bedtime);
-  }, [getGoal, unit, reminders]);
-
-  const handleSave = async () => {
-    const goalNum = parseFloat(dailyGoal);
-    if (isNaN(goalNum) || goalNum <= 0) {
-      Alert.alert("Invalid Goal", "Please enter a valid daily goal.");
-      return;
-    }
-
-    await setDailyGoal(goalNum);
-    await setUnit(selectedUnit);
-    await setReminders({
-      enabled: remindersEnabled,
-      frequency,
-      wakeUpTime,
-      bedtime,
+    const goalInCurrentUnit = unit === "oz" ? mlToOz(goalMl) : goalMl;
+    reset({
+      dailyGoal: goalInCurrentUnit.toString(),
+      selectedUnit: unit,
+      remindersEnabled: enable_reminder,
+      frequency: frequency,
+      wakeUpTime: wake_up_time,
+      bedTime: bed_time,
     });
+  }, [goalMl, unit, enable_reminder, frequency, wake_up_time, bed_time, reset]);
 
-    Alert.alert("Success", "Settings saved successfully!");
-  };
-
-  const handleFrequencyPress = () => {
-    Alert.alert("Frequency", "Select reminder frequency", [
-      { text: "Every 1 hour", onPress: () => setFrequency(1) },
-      { text: "Every 2 hours", onPress: () => setFrequency(2) },
-      { text: "Every 3 hours", onPress: () => setFrequency(3) },
-      { text: "Every 4 hours", onPress: () => setFrequency(4) },
-      { text: "Cancel", style: "cancel" },
-    ]);
-  };
-
-  const handleWakeUpTimePress = () => {
-    // In a real app, this would open a time picker
-    // For now, we'll use a simple alert
-    Alert.prompt(
-      "Wake Up Time",
-      "Enter time in HH:mm format (24-hour)",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "OK",
-          onPress: (time) => {
-            if (time && /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(time)) {
-              setWakeUpTime(time);
-            } else {
-              Alert.alert("Invalid Time", "Please enter time in HH:mm format");
-            }
-          },
-        },
-      ],
-      "plain-text",
-      wakeUpTime
-    );
-  };
-
-  const handleBedtimePress = () => {
-    Alert.prompt(
-      "Bedtime",
-      "Enter time in HH:mm format (24-hour)",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "OK",
-          onPress: (time) => {
-            if (time && /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(time)) {
-              setBedtime(time);
-            } else {
-              Alert.alert("Invalid Time", "Please enter time in HH:mm format");
-            }
-          },
-        },
-      ],
-      "plain-text",
-      bedtime
-    );
+  const onSubmit = async (data: SettingsFormData) => {
+    try {
+      await updateSettings({
+        goal: parseFloat(data.dailyGoal),
+        unit: data.selectedUnit,
+        enable_reminder: data.remindersEnabled,
+        frequency: data.frequency,
+        wake_up_time: data.wakeUpTime,
+        bed_time: data.bedTime,
+      });
+      await loadSettings();
+      Alert.alert("Success", "Settings saved successfully!");
+    } catch (error) {
+      console.error("Error saving settings:", error);
+      Alert.alert("Error", "Failed to save settings. Please try again.");
+    }
   };
 
   return (
@@ -140,14 +138,25 @@ export default function Settings() {
                 Target amount
               </Text>
               <View className="relative">
-                <TextInput
-                  className="w-full bg-slate-50 dark:bg-[#111c22] text-slate-900 dark:text-white text-3xl font-bold p-4 rounded-lg border border-slate-200 dark:border-[#325567] focus:border-primary"
-                  placeholder="0"
-                  placeholderTextColor="#cbd5e1"
-                  value={dailyGoal}
-                  onChangeText={setDailyGoalLocal}
-                  keyboardType="numeric"
+                <Controller
+                  control={control}
+                  name="dailyGoal"
+                  render={({ field: { onChange, value } }) => (
+                    <TextInput
+                      className="w-full bg-slate-50 dark:bg-[#111c22] text-slate-900 dark:text-white text-3xl font-bold p-4 rounded-lg border border-slate-200 dark:border-[#325567] focus:border-primary"
+                      placeholder="0"
+                      placeholderTextColor="#cbd5e1"
+                      value={value}
+                      onChangeText={onChange}
+                      keyboardType="numeric"
+                    />
+                  )}
                 />
+                {errors.dailyGoal && (
+                  <Text className="text-red-500 text-xs mt-1">
+                    {errors.dailyGoal.message}
+                  </Text>
+                )}
                 <View className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
                   <Text className="text-slate-400 dark:text-slate-500 font-medium text-lg">
                     {selectedUnit}
@@ -171,97 +180,46 @@ export default function Settings() {
             <MaterialIcons name="straighten" size={24} color="#2badee" />
           </View>
           <View className="bg-surface-light dark:bg-surface-dark rounded-xl p-2 shadow-sm border border-slate-200 dark:border-slate-700/50">
-            <SegmentedControl
-              options={[
-                { label: "Milliliters (ml)", value: "ml" },
-                { label: "Ounces (oz)", value: "oz" },
-              ]}
-              value={selectedUnit}
-              onValueChange={(value) => {
-                setSelectedUnit(value as "ml" | "oz");
-                // Convert goal when unit changes
-                const currentGoal = parseFloat(dailyGoal) || 0;
-                if (selectedUnit === "ml" && value === "oz") {
-                  setDailyGoalLocal(
-                    Math.round(currentGoal * 0.033814).toString()
-                  );
-                } else if (selectedUnit === "oz" && value === "ml") {
-                  setDailyGoalLocal(
-                    Math.round(currentGoal * 29.5735).toString()
-                  );
-                }
-              }}
+            <Controller
+              control={control}
+              name="selectedUnit"
+              render={({ field: { onChange, value } }) => (
+                <SegmentedControl
+                  options={[
+                    { label: "Milliliters (ml)", value: "ml" },
+                    { label: "Ounces (oz)", value: "oz" },
+                  ]}
+                  value={value}
+                  onValueChange={(newValue) => {
+                    const newUnit = newValue as "ml" | "oz";
+                    onChange(newUnit);
+                    // Convert goal when unit changes
+                    const currentGoal = parseFloat(dailyGoal) || 0;
+                    if (value === "ml" && newUnit === "oz") {
+                      setValue(
+                        "dailyGoal",
+                        Math.round(currentGoal * 0.033814).toString()
+                      );
+                    } else if (value === "oz" && newUnit === "ml") {
+                      setValue(
+                        "dailyGoal",
+                        Math.round(currentGoal * 29.5735).toString()
+                      );
+                    }
+                  }}
+                />
+              )}
             />
           </View>
         </View>
 
         {/* Reminders Section */}
-        <View className="pt-4">
-          <View className="flex-row items-center justify-between mb-3 px-1">
-            <Text className="text-slate-900 dark:text-white text-lg font-bold tracking-tight">
-              Reminders
-            </Text>
-            <MaterialIcons
-              name="notifications-active"
-              size={24}
-              color="#2badee"
-            />
-          </View>
-          <View className="bg-surface-light dark:bg-surface-dark rounded-xl overflow-hidden shadow-sm border border-slate-200 dark:border-slate-700/50 divide-y divide-slate-100 dark:divide-slate-800">
-            {/* Main Toggle */}
-            <View className="p-4 flex-row items-center justify-between">
-              <View className="flex-col">
-                <Text className="text-slate-900 dark:text-white font-medium">
-                  Enable Reminders
-                </Text>
-                <Text className="text-xs text-slate-500 dark:text-slate-400">
-                  Get notified to drink water
-                </Text>
-              </View>
-              <ToggleSwitch
-                value={remindersEnabled}
-                onValueChange={setRemindersEnabled}
-              />
-            </View>
-
-            {/* Frequency */}
-            <Pressable
-              onPress={handleFrequencyPress}
-              className="w-full p-4 flex-row items-center justify-between hover:bg-slate-50 dark:hover:bg-white/5"
-            >
-              <Text className="text-slate-700 dark:text-slate-200 font-medium">
-                Frequency
-              </Text>
-              <View className="flex-row items-center gap-2">
-                <Text className="text-primary font-medium">
-                  Every {frequency} hour{frequency !== 1 ? "s" : ""}
-                </Text>
-                <MaterialIcons name="chevron-right" size={20} color="#94a3b8" />
-              </View>
-            </Pressable>
-
-            {/* Wake up time */}
-            <View className="w-full p-4 flex-row items-center justify-between">
-              <Text className="text-slate-700 dark:text-slate-200 font-medium">
-                Wake up time
-              </Text>
-              <TimePicker value={wakeUpTime} onPress={handleWakeUpTimePress} />
-            </View>
-
-            {/* Bedtime */}
-            <View className="w-full p-4 flex-row items-center justify-between">
-              <Text className="text-slate-700 dark:text-slate-200 font-medium">
-                Bedtime
-              </Text>
-              <TimePicker value={bedtime} onPress={handleBedtimePress} />
-            </View>
-          </View>
-        </View>
+        <RemindersSection control={control} errors={errors} />
 
         {/* Bottom Action Bar */}
         <View className="w-full max-w-lg mx-auto flex-col items-center gap-4 pt-4">
           <Pressable
-            onPress={handleSave}
+            onPress={handleSubmit(onSubmit)}
             className="w-full bg-primary text-white font-bold py-4 rounded-xl shadow-lg active:scale-[0.98] flex-row items-center justify-center gap-2"
             style={{ shadowColor: "#2badee", shadowOpacity: 0.25 }}
           >

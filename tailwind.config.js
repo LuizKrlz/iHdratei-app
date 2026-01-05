@@ -1,3 +1,5 @@
+const { colors } = require("./theme/constants");
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./app/**/*.{js,jsx,ts,tsx}", "./components/**/*.{js,jsx,ts,tsx}"],
@@ -6,12 +8,12 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        primary: "#2badee",
-        "primary-dark": "#239bc7",
-        "background-light": "#f6f7f8",
-        "background-dark": "#101c22",
-        "surface-dark": "#192b33",
-        "surface-light": "#ffffff",
+        primary: colors.primary,
+        "primary-dark": colors.primaryDark,
+        "background-light": colors.backgroundLight,
+        "background-dark": colors.backgroundDark,
+        "surface-dark": colors.surfaceDark,
+        "surface-light": colors.surfaceLight,
       },
       fontFamily: {
         display: ({ theme }) => ({

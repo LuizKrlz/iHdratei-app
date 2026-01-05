@@ -1,4 +1,4 @@
-import { SegmentedControl } from "@/components/SegmentedControl";
+import { SegmentedControl } from "@/components/segmented-control";
 import {
   formatDate,
   formatDateKey,
@@ -32,6 +32,7 @@ export default function History() {
     const total = getTotalForDate(todayKey);
     const percentage = goal > 0 ? Math.min(100, (total / goal) * 100) : 0;
     const records = intakeHistory[todayKey] || [];
+
     return {
       date: today,
       key: todayKey,
@@ -185,12 +186,10 @@ export default function History() {
         contentContainerClassName="pb-8"
       >
         {/* Header */}
-        <View className="flex-row items-center px-4 py-4 pt-6 justify-between sticky top-0 z-20 bg-background-light/95 dark:bg-background-dark/95">
-          <View className="w-10" />
+        <View className="flex items-center px-4 py-4 pt-6 justify-center sticky top-0 z-20 bg-background-light/95 dark:bg-background-dark/95">
           <Text className="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em]">
             History
           </Text>
-          <View className="w-10" />
         </View>
 
         {/* Segmented Control */}
