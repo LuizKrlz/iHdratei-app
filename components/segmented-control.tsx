@@ -1,5 +1,5 @@
 import React from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 interface SegmentedControlOption {
   label: string;
@@ -28,12 +28,11 @@ export const SegmentedControl: React.FC<SegmentedControlProps> = ({
       {options.map((option) => {
         const isSelected = option.value === value;
         return (
-          <TouchableOpacity
+          <Pressable
             key={option.value}
             onPress={() => handlePress(option.value)}
-            activeOpacity={0.7}
             className={`flex-1 py-2.5 rounded-md items-center justify-center ${
-              isSelected ? "bg-primary dark:bg-primary shadow-sm" : ""
+              isSelected ? "bg-primary dark:bg-primary" : ""
             }`}
           >
             <Text
@@ -43,7 +42,7 @@ export const SegmentedControl: React.FC<SegmentedControlProps> = ({
             >
               {option.label}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         );
       })}
     </View>

@@ -1,0 +1,65 @@
+import { MaterialIcons } from "@expo/vector-icons";
+import { Text, View } from "react-native";
+import { formatDate, formatDateKey, formatNumber, getDaysAgo } from "@/utils/formatting";
+
+interface LogItemData {
+  date: Date;
+  key: string;
+  total: number;
+  records: number;
+  percentage: number;
+}
+
+interface LogItemProps {
+  log: LogItemData;
+  todayKey: string;
+  unit: string;
+  getProgressColor: (percentage: number) => string;
+}
+
+export function LogItem({ log, todayKey, unit, getProgressColor }: LogItemProps) {
+  const isToday = log.key === todayKey;
+  const dateLabel = isToday
+    ? "Today"
+    : log.key === formatDateKey(getDaysAgo(1))
+      ? "Yesterday"
+      : formatDate(log.date);
+
+  return (
+    <View className="flex-row items-center justify-between p-4 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/5">
+      <View className="flex-row items-center gap-4">
+        <View
+          className={`flex h-10 w-10 items-center justify-center rounded-full ${
+            isToday ? "bg-primary/10" : "bg-gray-100 dark:bg-white/5"
+          }`}
+        >
+          <MaterialIcons
+            name={isToday ? "local-drink" : "calendar-month"}
+            size={20}
+            color={isToday ? "#2badee" : "#94a3b8"}
+          />
+        </View>
+        <View className="flex-col">
+          <Text className="text-slate-900 dark:text-white font-medium">
+            {dateLabel}
+          </Text>
+          <Text className="text-gray-500 dark:text-gray-400 text-xs">
+            {log.records} record{log.records !== 1 ? "s" : ""}
+          </Text>
+        </View>
+      </View>
+      <View className="flex-col items-end gap-1">
+        <Text className="text-slate-900 dark:text-white font-bold">
+          {formatNumber(log.total)} {unit}
+        </Text>
+        <View className="h-1.5 w-16 bg-gray-200 dark:bg-white/10 rounded-full overflow-hidden">
+          <View
+            className={`h-full ${getProgressColor(log.percentage)} rounded-full`}
+            style={{ width: `${Math.min(100, log.percentage)}%` }}
+          />
+        </View>
+      </View>
+    </View>
+  );
+}
+

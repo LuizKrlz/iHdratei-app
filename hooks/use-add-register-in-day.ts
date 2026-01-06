@@ -1,10 +1,11 @@
 import * as schema from "@/db/schema";
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import { useSQLiteContext } from "expo-sqlite";
+import { useMemo } from "react";
 
 export function useAddRegisterInDay() {
   const db = useSQLiteContext();
-  const drizzleDb = drizzle(db, { schema });
+  const drizzleDb = useMemo(() => drizzle(db, { schema }), [db]);
 
   const addRegister = async (amountMl: number) => {
     return await drizzleDb.transaction(async (tx) => {

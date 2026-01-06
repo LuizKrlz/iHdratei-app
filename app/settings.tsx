@@ -1,3 +1,4 @@
+import { Container } from "@/components/container";
 import { SegmentedControl } from "@/components/segmented-control";
 import { RemindersSection } from "@/components/settings/reminders-section";
 import { useGetSettings } from "@/hooks/use-get-settings";
@@ -15,7 +16,6 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { z } from "zod";
 
 const settingsSchema = z.object({
@@ -108,7 +108,7 @@ export default function Settings() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-background-light dark:bg-background-dark">
+    <Container>
       {/* Header */}
       <View className="sticky top-0 z-50 bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800">
         <View className="flex-row items-center justify-between px-4 py-3 h-16">
@@ -132,7 +132,7 @@ export default function Settings() {
             </Text>
             <MaterialIcons name="water-drop" size={24} color="#2badee" />
           </View>
-          <View className="bg-surface-light dark:bg-surface-dark rounded-xl p-5 shadow-sm border border-slate-200 dark:border-slate-700/50">
+          <View className="bg-surface-light dark:bg-surface-dark rounded-xl p-5  border border-slate-200 dark:border-slate-700/50">
             <View className="flex-col gap-2">
               <Text className="text-slate-500 dark:text-slate-400 text-sm font-medium">
                 Target amount
@@ -179,7 +179,7 @@ export default function Settings() {
             </Text>
             <MaterialIcons name="straighten" size={24} color="#2badee" />
           </View>
-          <View className="bg-surface-light dark:bg-surface-dark rounded-xl p-2 shadow-sm border border-slate-200 dark:border-slate-700/50">
+          <View className="bg-surface-light dark:bg-surface-dark rounded-xl p-2  border border-slate-200 dark:border-slate-700/50">
             <Controller
               control={control}
               name="selectedUnit"
@@ -231,6 +231,6 @@ export default function Settings() {
           </Text>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </Container>
   );
 }

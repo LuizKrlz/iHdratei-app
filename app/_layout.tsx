@@ -11,7 +11,6 @@ import { Suspense, useEffect } from "react";
 import { ActivityIndicator, useColorScheme } from "react-native";
 
 import migrations from "@/drizzle/migrations";
-import { WaterProvider } from "./context/WaterContext";
 
 export const DATABASE_NAME = "ihdratei";
 
@@ -50,51 +49,47 @@ export default function RootLayout() {
         options={{ enableChangeListener: true }}
         useSuspense
       >
-        <WaterProvider>
-          <Tabs
-            screenOptions={{
-              headerShown: false,
-              tabBarActiveTintColor: "#2badee",
-              tabBarInactiveTintColor: "#94a3b8",
-              tabBarStyle: {
-                backgroundColor:
-                  colorScheme === "dark"
-                    ? colors.backgroundDark
-                    : colors.backgroundLight,
-                borderTopColor: "#e2e8f0",
-                borderTopWidth: 1,
-              },
+        <Tabs
+          screenOptions={{
+            headerShown: false,
+            tabBarActiveTintColor: colors.activeTintColor,
+            tabBarInactiveTintColor: colors.inactiveTintColor,
+            tabBarStyle: {
+              backgroundColor:
+                colorScheme === "dark"
+                  ? colors.backgroundDark
+                  : colors.backgroundLight,
+            },
+          }}
+        >
+          <Tabs.Screen
+            name="index"
+            options={{
+              title: "Home",
+              tabBarIcon: ({ color, size }) => (
+                <MaterialIcons name="water-drop" size={size} color={color} />
+              ),
             }}
-          >
-            <Tabs.Screen
-              name="index"
-              options={{
-                title: "Home",
-                tabBarIcon: ({ color, size }) => (
-                  <MaterialIcons name="water-drop" size={size} color={color} />
-                ),
-              }}
-            />
-            <Tabs.Screen
-              name="history"
-              options={{
-                title: "History",
-                tabBarIcon: ({ color, size }) => (
-                  <MaterialIcons name="history" size={size} color={color} />
-                ),
-              }}
-            />
-            <Tabs.Screen
-              name="settings"
-              options={{
-                title: "Settings",
-                tabBarIcon: ({ color, size }) => (
-                  <MaterialIcons name="settings" size={size} color={color} />
-                ),
-              }}
-            />
-          </Tabs>
-        </WaterProvider>
+          />
+          <Tabs.Screen
+            name="history"
+            options={{
+              title: "History",
+              tabBarIcon: ({ color, size }) => (
+                <MaterialIcons name="history" size={size} color={color} />
+              ),
+            }}
+          />
+          <Tabs.Screen
+            name="settings"
+            options={{
+              title: "Settings",
+              tabBarIcon: ({ color, size }) => (
+                <MaterialIcons name="settings" size={size} color={color} />
+              ),
+            }}
+          />
+        </Tabs>
       </SQLiteProvider>
     </Suspense>
   );

@@ -1,9 +1,9 @@
-import React from "react";
-import { View, Text, Pressable, Alert } from "react-native";
-import { MaterialIcons } from "@expo/vector-icons";
-import { Controller, Control, FieldErrors } from "react-hook-form";
 import { TimePicker } from "@/components/time-picker";
 import { ToggleSwitch } from "@/components/toggle-switch";
+import { MaterialIcons } from "@expo/vector-icons";
+import React from "react";
+import { Control, Controller, FieldErrors } from "react-hook-form";
+import { Alert, Pressable, Text, View } from "react-native";
 
 interface RemindersSectionProps {
   control: Control<any>;
@@ -30,13 +30,9 @@ export const RemindersSection: React.FC<RemindersSectionProps> = ({
         <Text className="text-slate-900 dark:text-white text-lg font-bold tracking-tight">
           Reminders
         </Text>
-        <MaterialIcons
-          name="notifications-active"
-          size={24}
-          color="#2badee"
-        />
+        <MaterialIcons name="notifications-active" size={24} color="#2badee" />
       </View>
-      <View className="bg-surface-light dark:bg-surface-dark rounded-xl overflow-hidden shadow-sm border border-slate-200 dark:border-slate-700/50 divide-y divide-slate-100 dark:divide-slate-800">
+      <View className="bg-surface-light dark:bg-surface-dark rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700/50 divide-y divide-slate-100 dark:divide-slate-800">
         {/* Main Toggle */}
         <View className="p-4 flex-row items-center justify-between">
           <View className="flex-col">
@@ -87,10 +83,7 @@ export const RemindersSection: React.FC<RemindersSectionProps> = ({
               <Text className="text-slate-700 dark:text-slate-200 font-medium">
                 Wake up time
               </Text>
-              <TimePicker
-                value={value}
-                onValueChange={onChange}
-              />
+              <TimePicker value={value} onValueChange={onChange} />
             </View>
           )}
         />
@@ -109,10 +102,7 @@ export const RemindersSection: React.FC<RemindersSectionProps> = ({
               <Text className="text-slate-700 dark:text-slate-200 font-medium">
                 Bedtime
               </Text>
-              <TimePicker
-                value={value}
-                onValueChange={onChange}
-              />
+              <TimePicker value={value} onValueChange={onChange} />
             </View>
           )}
         />
@@ -125,4 +115,3 @@ export const RemindersSection: React.FC<RemindersSectionProps> = ({
     </View>
   );
 };
-

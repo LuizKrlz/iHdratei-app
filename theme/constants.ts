@@ -7,4 +7,6 @@ export const colors = {
   surfaceLight: "#ffffff",
   offColor: "#334155",
   onColor: "#2badee",
+  activeTintColor: "#2badee",
+  inactiveTintColor: "#94a3b8",
 };

@@ -1,65 +1,87 @@
+import { Container } from "@/components/container";
+import { DayView } from "@/components/history/DayView";
+import { DetailedLogs } from "@/components/history/DetailedLogs";
+import { MonthView } from "@/components/history/MonthView";
+import { ViewAllModal } from "@/components/history/ViewAllModal";
+import { WeekView } from "@/components/history/WeekView";
 import { SegmentedControl } from "@/components/segmented-control";
+import { useGetAggregatedLogsByDate } from "@/hooks/use-get-aggregated-logs-by-date";
+import { useGetSettings } from "@/hooks/use-get-settings";
 import {
-  formatDate,
   formatDateKey,
-  formatMonthName,
-  formatNumber,
   getDaysAgo,
   getMonthCalendarGrid,
+  getMonthEnd,
+  getMonthStart,
   getShortDayName,
   getTodayKey,
   getWeekDates,
+  getWeekStart,
+  mlToOz,
 } from "@/utils/formatting";
-import { MaterialIcons } from "@expo/vector-icons";
-import React, { useMemo, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useWater } from "./context/WaterContext";
+import { useMemo, useState } from "react";
+import { ScrollView, Text, View } from "react-native";
 
 type Period = "Day" | "Week" | "Month";
 
 export default function History() {
-  const { intakeHistory, getTotalForDate, unit, getGoal } = useWater();
+  const { goal: goalMl, unit } = useGetSettings();
   const [period, setPeriod] = useState<Period>("Week");
   const [showViewAllModal, setShowViewAllModal] = useState(false);
 
   const todayKey = getTodayKey();
-  const goal = getGoal();
   const today = useMemo(() => new Date(), []);
+  const goal = unit === "oz" ? mlToOz(goalMl) : goalMl;
 
-  // Calculate Day data (today)
+  // Get today's logs
+  const { logs: todayLogs } = useGetAggregatedLogsByDate(today, today);
+
   const dayData = useMemo(() => {
-    const total = getTotalForDate(todayKey);
+    const todayLog = todayLogs.find((log) => log.key === todayKey);
+    const totalMl = todayLog?.total || 0;
+    const total = unit === "oz" ? mlToOz(totalMl) : totalMl;
     const percentage = goal > 0 ? Math.min(100, (total / goal) * 100) : 0;
-    const records = intakeHistory[todayKey] || [];
+    const records = todayLog?.records || 0;
 
     return {
       date: today,
       key: todayKey,
       total,
       percentage,
-      records: records.length,
+      records,
     };
-  }, [today, todayKey, getTotalForDate, goal, intakeHistory]);
+  }, [today, todayKey, todayLogs, goal, unit]);
 
   // Calculate weekly data
   const weekDates = useMemo(() => {
-    return getWeekDates(new Date());
-  }, []);
+    return getWeekDates(today);
+  }, [today]);
+
+  const weekStart = useMemo(() => getWeekStart(today), [today]);
+  const weekEnd = useMemo(() => {
+    const end = new Date(weekStart);
+    end.setDate(end.getDate() + 6);
+    return end;
+  }, [weekStart]);
+
+  const { logs: weekLogs } = useGetAggregatedLogsByDate(weekStart, weekEnd);
 
   const weekData = useMemo(() => {
     return weekDates.map((date) => {
       const key = formatDateKey(date);
-      const total = getTotalForDate(key);
+      const dayLog = weekLogs.find((log) => log.key === key);
+      const totalMl = dayLog?.total || 0;
+      const total = unit === "oz" ? mlToOz(totalMl) : totalMl;
       const percentage = goal > 0 ? Math.min(100, (total / goal) * 100) : 0;
       return { date, key, total, percentage, dayName: getShortDayName(date) };
     });
-  }, [weekDates, getTotalForDate, goal]);
+  }, [weekDates, weekLogs, goal, unit]);
 
   // Calculate weekly total
   const weeklyTotal = useMemo(() => {
-    return weekData.reduce((sum, day) => sum + day.total, 0);
-  }, [weekData]);
+    const totalMl = weekLogs.reduce((sum, log) => sum + log.total, 0);
+    return unit === "oz" ? mlToOz(totalMl) : totalMl;
+  }, [weekLogs, unit]);
 
   // Calculate daily average
   const dailyAverage = useMemo(() => {
@@ -78,25 +100,30 @@ export default function History() {
     return getMonthCalendarGrid(today);
   }, [today]);
 
+  const monthStart = useMemo(() => getMonthStart(today), [today]);
+  const monthEnd = useMemo(() => getMonthEnd(today), [today]);
+
+  const { logs: monthLogs } = useGetAggregatedLogsByDate(monthStart, monthEnd);
+
   const monthData = useMemo(() => {
     return monthCalendarGrid.map((week) =>
       week.map((date) => {
         if (!date) return null;
         const key = formatDateKey(date);
-        const total = getTotalForDate(key);
+        const dayLog = monthLogs.find((log) => log.key === key);
+        const totalMl = dayLog?.total || 0;
+        const total = unit === "oz" ? mlToOz(totalMl) : totalMl;
         const percentage = goal > 0 ? Math.min(100, (total / goal) * 100) : 0;
         return { date, key, total, percentage, day: date.getDate() };
       })
     );
-  }, [monthCalendarGrid, getTotalForDate, goal]);
+  }, [monthCalendarGrid, monthLogs, goal, unit]);
 
   // Calculate monthly total
   const monthlyTotal = useMemo(() => {
-    return monthData
-      .flat()
-      .filter((day) => day !== null)
-      .reduce((sum, day) => sum + (day?.total || 0), 0);
-  }, [monthData]);
+    const totalMl = monthLogs.reduce((sum, log) => sum + log.total, 0);
+    return unit === "oz" ? mlToOz(totalMl) : totalMl;
+  }, [monthLogs, unit]);
 
   // Calculate monthly average
   const monthlyAverage = useMemo(() => {
@@ -119,57 +146,51 @@ export default function History() {
     return sorted[0];
   }, [monthData]);
 
-  // Get recent logs
+  // Get recent logs (last 7 days)
+  const recentLogsStartDate = useMemo(() => getDaysAgo(6), []);
+  const { logs: recentLogsData } = useGetAggregatedLogsByDate(
+    recentLogsStartDate,
+    today
+  );
+
   const recentLogs = useMemo(() => {
     const logs = [];
     for (let i = 0; i < 7; i++) {
       const date = getDaysAgo(i);
       const key = formatDateKey(date);
-      const total = getTotalForDate(key);
-      const records = intakeHistory[key] || [];
+      const dayLog = recentLogsData.find((log) => log.key === key);
+      const totalMl = dayLog?.total || 0;
+      const total = unit === "oz" ? mlToOz(totalMl) : totalMl;
+      const records = dayLog?.records || 0;
 
       if (total > 0 || i === 0) {
         logs.push({
           date,
           key,
           total,
-          records: records.length,
+          records,
           percentage: goal > 0 ? Math.min(100, (total / goal) * 100) : 0,
         });
       }
     }
     return logs;
-  }, [intakeHistory, getTotalForDate, goal]);
+  }, [recentLogsData, goal, unit]);
 
   // Get all logs for View All modal
+  const { logs: allLogsData } = useGetAggregatedLogsByDate();
+
   const allLogs = useMemo(() => {
-    const logs: {
-      date: Date;
-      key: string;
-      total: number;
-      records: number;
-      percentage: number;
-    }[] = [];
-    const allKeys = Object.keys(intakeHistory).sort().reverse();
-
-    for (const key of allKeys) {
-      const date = new Date(key + "T00:00:00");
-      if (isNaN(date.getTime())) continue;
-
-      const total = getTotalForDate(key);
-      const records = intakeHistory[key] || [];
-
-      logs.push({
-        date,
-        key,
+    return allLogsData.map((log) => {
+      const total = unit === "oz" ? mlToOz(log.total) : log.total;
+      return {
+        date: log.date,
+        key: log.key,
         total,
-        records: records.length,
+        records: log.records,
         percentage: goal > 0 ? Math.min(100, (total / goal) * 100) : 0,
-      });
-    }
-
-    return logs;
-  }, [intakeHistory, getTotalForDate, goal]);
+      };
+    });
+  }, [allLogsData, goal, unit]);
 
   const getProgressColor = (percentage: number) => {
     if (percentage >= 100) return "bg-green-500";
@@ -179,7 +200,7 @@ export default function History() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-background-light dark:bg-background-dark">
+    <Container>
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
@@ -207,547 +228,51 @@ export default function History() {
 
         {/* Charts Section - Conditional based on period */}
         {period === "Day" && (
-          <View className="flex-col gap-4 px-4 py-6">
-            <View className="flex-col gap-1">
-              <Text className="text-gray-500 dark:text-gray-400 text-sm font-medium uppercase tracking-wider">
-                Today&apos;s Hydration
-              </Text>
-              <View className="flex-row items-baseline gap-3">
-                <Text className="text-slate-900 dark:text-white text-[32px] font-bold leading-tight">
-                  {formatNumber(dayData.total)} {unit}
-                </Text>
-              </View>
-              <Text className="text-gray-400 dark:text-gray-500 text-xs">
-                Goal: {formatNumber(goal)} {unit}
-              </Text>
-            </View>
-
-            {/* Progress Circle/Bar */}
-            <View className="mt-4 h-[200px] w-full items-center justify-center">
-              <View className="relative w-48 h-48 items-center justify-center">
-                <View className="absolute w-full h-full rounded-full border-8 border-gray-200 dark:border-white/10" />
-                <View
-                  className="absolute w-full h-full rounded-full border-8 border-primary"
-                  style={{
-                    borderTopColor:
-                      dayData.percentage >= 25 ? "#2badee" : "transparent",
-                    borderRightColor:
-                      dayData.percentage >= 50 ? "#2badee" : "transparent",
-                    borderBottomColor:
-                      dayData.percentage >= 75 ? "#2badee" : "transparent",
-                    borderLeftColor:
-                      dayData.percentage >= 100 ? "#2badee" : "transparent",
-                    transform: [{ rotate: "-90deg" }],
-                  }}
-                />
-                <View className="items-center">
-                  <Text className="text-slate-900 dark:text-white text-4xl font-bold">
-                    {dayData.percentage.toFixed(0)}%
-                  </Text>
-                  <Text className="text-gray-500 dark:text-gray-400 text-sm">
-                    of goal
-                  </Text>
-                </View>
-              </View>
-            </View>
-          </View>
-        )}
-
-        {/* Stats Cards for Day view */}
-        {period === "Day" && (
-          <View className="flex-row gap-4 px-4 pb-2">
-            <View className="flex-1 flex-col gap-3 rounded-xl p-5 border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 shadow-sm">
-              <View className="flex-row items-center justify-between">
-                <View className="rounded-full bg-primary/20 p-2">
-                  <MaterialIcons name="water-drop" size={20} color="#2badee" />
-                </View>
-              </View>
-              <View>
-                <Text className="text-slate-900 dark:text-white text-xl font-bold leading-tight">
-                  {formatNumber(dayData.total)}{" "}
-                  <Text className="text-sm font-normal text-gray-500">
-                    {unit}
-                  </Text>
-                </Text>
-                <Text className="text-gray-500 dark:text-gray-400 text-xs font-medium mt-1">
-                  Today&apos;s Intake
-                </Text>
-              </View>
-            </View>
-
-            <View className="flex-1 flex-col gap-3 rounded-xl p-5 border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 shadow-sm">
-              <View className="flex-row items-center justify-between">
-                <View
-                  className={`rounded-full p-2 ${
-                    dayData.percentage >= 100
-                      ? "bg-green-500/20"
-                      : dayData.percentage >= 75
-                        ? "bg-primary/20"
-                        : dayData.percentage >= 50
-                          ? "bg-yellow-500/20"
-                          : "bg-red-400/20"
-                  }`}
-                >
-                  <MaterialIcons
-                    name={
-                      dayData.percentage >= 100 ? "check-circle" : "trending-up"
-                    }
-                    size={20}
-                    color={
-                      dayData.percentage >= 100
-                        ? "#22c55e"
-                        : dayData.percentage >= 75
-                          ? "#2badee"
-                          : dayData.percentage >= 50
-                            ? "#eab308"
-                            : "#f87171"
-                    }
-                  />
-                </View>
-              </View>
-              <View>
-                <Text className="text-slate-900 dark:text-white text-xl font-bold leading-tight">
-                  {dayData.percentage.toFixed(0)}%
-                </Text>
-                <Text className="text-gray-500 dark:text-gray-400 text-xs font-medium mt-1">
-                  Goal Progress
-                </Text>
-              </View>
-            </View>
-          </View>
+          <DayView dayData={dayData} goal={goal} unit={unit} />
         )}
 
         {period === "Week" && (
-          <View className="flex-col gap-4 px-4 py-6">
-            <View className="flex-col gap-1">
-              <Text className="text-gray-500 dark:text-gray-400 text-sm font-medium uppercase tracking-wider">
-                Weekly Hydration
-              </Text>
-              <View className="flex-row items-baseline gap-3">
-                <Text className="text-slate-900 dark:text-white text-[32px] font-bold leading-tight">
-                  {formatNumber(weeklyTotal)} {unit}
-                </Text>
-                <View className="flex-row items-center gap-1 bg-green-500/10 px-2 py-0.5 rounded">
-                  <MaterialIcons name="trending-up" size={16} color="#22c55e" />
-                  <Text className="text-green-600 dark:text-green-400 text-sm font-medium">
-                    +5%
-                  </Text>
-                </View>
-              </View>
-              <Text className="text-gray-400 dark:text-gray-500 text-xs">
-                vs. last week
-              </Text>
-            </View>
-
-            {/* Graph Container */}
-            <View className="relative mt-4 h-[220px] w-full">
-              {/* Goal Line */}
-              <View className="absolute top-[30%] left-0 w-full border-t border-dashed border-gray-400/30 z-10 flex-row items-center">
-                <Text className="absolute right-0 -top-3 bg-background-light dark:bg-background-dark px-2 py-0.5 rounded text-[10px] font-semibold text-gray-700 dark:text-gray-300 border border-gray-300/50 dark:border-gray-600/50 z-20">
-                  GOAL
-                </Text>
-              </View>
-
-              {/* Bar Chart */}
-              <View className="flex-row h-full gap-3 items-end justify-around pb-6 z-0">
-                {weekData.map((day, index) => {
-                  const isToday = day.key === todayKey;
-                  const isHighest =
-                    day.total === bestDay.total && day.total > 0;
-
-                  return (
-                    <View
-                      key={day.key}
-                      className="flex-col items-center gap-2 h-full justify-end flex-1"
-                    >
-                      <View className="relative w-full max-w-[24px] bg-gray-200 dark:bg-white/5 rounded-full h-[80%] overflow-hidden flex items-end">
-                        <View
-                          className={`w-full ${
-                            isHighest ? "bg-primary" : "bg-primary/40"
-                          } transition-all duration-300 rounded-full ${
-                            isHighest ? "shadow-lg" : ""
-                          }`}
-                          style={{
-                            height: `${day.percentage}%`,
-                            shadowColor: isHighest ? "#2badee" : "transparent",
-                            shadowOpacity: isHighest ? 0.3 : 0,
-                          }}
-                        />
-                      </View>
-                      <Text
-                        className={`${
-                          isToday
-                            ? "text-slate-900 dark:text-white font-bold"
-                            : "text-gray-500 dark:text-gray-400"
-                        } text-[12px]`}
-                      >
-                        {day.dayName}
-                      </Text>
-                    </View>
-                  );
-                })}
-              </View>
-            </View>
-          </View>
+          <WeekView
+            weekData={weekData}
+            weeklyTotal={weeklyTotal}
+            dailyAverage={dailyAverage}
+            bestDay={bestDay}
+            goal={goal}
+            unit={unit}
+            todayKey={todayKey}
+          />
         )}
 
         {period === "Month" && (
-          <View className="flex-col gap-4 px-4 py-6">
-            <View className="flex-col gap-1">
-              <Text className="text-gray-500 dark:text-gray-400 text-sm font-medium uppercase tracking-wider">
-                {formatMonthName(today)} Hydration
-              </Text>
-              <View className="flex-row items-baseline gap-3">
-                <Text className="text-slate-900 dark:text-white text-[32px] font-bold leading-tight">
-                  {formatNumber(monthlyTotal)} {unit}
-                </Text>
-              </View>
-              <Text className="text-gray-400 dark:text-gray-500 text-xs">
-                Average: {formatNumber(monthlyAverage)} {unit} per day
-              </Text>
-            </View>
-
-            {/* Calendar Grid */}
-            <View className="mt-4 w-full">
-              {/* Day headers */}
-              <View className="flex-row mb-2">
-                {["M", "T", "W", "T", "F", "S", "S"].map((day, index) => (
-                  <View key={index} className="flex-1 items-center">
-                    <Text className="text-gray-500 dark:text-gray-400 text-xs font-medium">
-                      {day}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-
-              {/* Calendar grid */}
-              <View className="flex-col gap-1">
-                {monthData.map((week, weekIndex) => (
-                  <View key={weekIndex} className="flex-row gap-1">
-                    {week.map((day, dayIndex) => {
-                      if (!day) {
-                        return (
-                          <View
-                            key={dayIndex}
-                            className="flex-1 aspect-square"
-                          />
-                        );
-                      }
-                      const isToday = day.key === todayKey;
-                      const isCurrentMonth =
-                        day.date.getMonth() === today.getMonth();
-                      const intensity = Math.min(100, day.percentage);
-
-                      return (
-                        <View
-                          key={dayIndex}
-                          className={`flex-1 aspect-square rounded-lg border ${
-                            isToday
-                              ? "border-primary border-2"
-                              : "border-gray-200 dark:border-white/10"
-                          } ${
-                            isCurrentMonth
-                              ? "bg-white dark:bg-white/5"
-                              : "bg-gray-50 dark:bg-white/2"
-                          } items-center justify-center p-1`}
-                        >
-                          <Text
-                            className={`text-xs font-medium ${
-                              isToday
-                                ? "text-primary"
-                                : isCurrentMonth
-                                  ? "text-slate-900 dark:text-white"
-                                  : "text-gray-400 dark:text-gray-600"
-                            }`}
-                          >
-                            {day.day}
-                          </Text>
-                          {day.total > 0 && (
-                            <View
-                              className={`absolute bottom-1 left-1 right-1 h-1 rounded-full ${
-                                intensity >= 100
-                                  ? "bg-green-500"
-                                  : intensity >= 75
-                                    ? "bg-primary"
-                                    : intensity >= 50
-                                      ? "bg-yellow-500"
-                                      : "bg-red-400"
-                              }`}
-                              style={{
-                                opacity: Math.max(0.3, intensity / 100),
-                              }}
-                            />
-                          )}
-                        </View>
-                      );
-                    })}
-                  </View>
-                ))}
-              </View>
-            </View>
-          </View>
+          <MonthView
+            monthData={monthData}
+            monthlyTotal={monthlyTotal}
+            monthlyAverage={monthlyAverage}
+            bestDayInMonth={bestDayInMonth}
+            goal={goal}
+            unit={unit}
+            todayKey={todayKey}
+            today={today}
+          />
         )}
 
-        {/* Stats Cards - Conditional based on period */}
-        {period === "Week" && (
-          <View className="flex-row gap-4 px-4 pb-2">
-            <View className="flex-1 flex-col gap-3 rounded-xl p-5 border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 shadow-sm">
-              <View className="flex-row items-center justify-between">
-                <View className="rounded-full bg-primary/20 p-2">
-                  <MaterialIcons name="water-drop" size={20} color="#2badee" />
-                </View>
-              </View>
-              <View>
-                <Text className="text-slate-900 dark:text-white text-xl font-bold leading-tight">
-                  {formatNumber(dailyAverage)}{" "}
-                  <Text className="text-sm font-normal text-gray-500">
-                    {unit}
-                  </Text>
-                </Text>
-                <Text className="text-gray-500 dark:text-gray-400 text-xs font-medium mt-1">
-                  Daily Average
-                </Text>
-              </View>
-            </View>
-
-            <View className="flex-1 flex-col gap-3 rounded-xl p-5 border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 shadow-sm">
-              <View className="flex-row items-center justify-between">
-                <View className="rounded-full bg-yellow-500/20 p-2">
-                  <MaterialIcons
-                    name="emoji-events"
-                    size={20}
-                    color="#eab308"
-                  />
-                </View>
-              </View>
-              <View>
-                <Text className="text-slate-900 dark:text-white text-xl font-bold leading-tight">
-                  {bestDay ? formatDate(bestDay.date).split(",")[0] : "N/A"}
-                </Text>
-                <Text className="text-gray-500 dark:text-gray-400 text-xs font-medium mt-1">
-                  Best Day
-                </Text>
-              </View>
-            </View>
-          </View>
-        )}
-
-        {period === "Month" && (
-          <View className="flex-row gap-4 px-4 pb-2">
-            <View className="flex-1 flex-col gap-3 rounded-xl p-5 border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 shadow-sm">
-              <View className="flex-row items-center justify-between">
-                <View className="rounded-full bg-primary/20 p-2">
-                  <MaterialIcons name="water-drop" size={20} color="#2badee" />
-                </View>
-              </View>
-              <View>
-                <Text className="text-slate-900 dark:text-white text-xl font-bold leading-tight">
-                  {formatNumber(monthlyAverage)}{" "}
-                  <Text className="text-sm font-normal text-gray-500">
-                    {unit}
-                  </Text>
-                </Text>
-                <Text className="text-gray-500 dark:text-gray-400 text-xs font-medium mt-1">
-                  Daily Average
-                </Text>
-              </View>
-            </View>
-
-            <View className="flex-1 flex-col gap-3 rounded-xl p-5 border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 shadow-sm">
-              <View className="flex-row items-center justify-between">
-                <View className="rounded-full bg-yellow-500/20 p-2">
-                  <MaterialIcons
-                    name="emoji-events"
-                    size={20}
-                    color="#eab308"
-                  />
-                </View>
-              </View>
-              <View>
-                <Text className="text-slate-900 dark:text-white text-xl font-bold leading-tight">
-                  {bestDayInMonth ? `${bestDayInMonth.date.getDate()}` : "N/A"}
-                </Text>
-                <Text className="text-gray-500 dark:text-gray-400 text-xs font-medium mt-1">
-                  Best Day
-                </Text>
-              </View>
-            </View>
-          </View>
-        )}
-
-        {/* Detailed Logs Header */}
-        <View className="px-4 pb-2 pt-4 flex-row justify-between items-end">
-          <Text className="text-slate-900 dark:text-white text-lg font-bold leading-tight">
-            Detailed Logs
-          </Text>
-          <Pressable onPress={() => setShowViewAllModal(true)}>
-            <Text className="text-primary text-sm font-medium">View All</Text>
-          </Pressable>
-        </View>
-
-        {/* Logs List */}
-        <View className="flex-col gap-3 px-4 pb-8">
-          {recentLogs.map((log) => {
-            const isToday = log.key === todayKey;
-            const dateLabel = isToday
-              ? "Today"
-              : log.key === formatDateKey(getDaysAgo(1))
-                ? "Yesterday"
-                : formatDate(log.date);
-
-            return (
-              <View
-                key={log.key}
-                className="flex-row items-center justify-between p-4 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/5"
-              >
-                <View className="flex-row items-center gap-4">
-                  <View
-                    className={`flex h-10 w-10 items-center justify-center rounded-full ${
-                      isToday ? "bg-primary/10" : "bg-gray-100 dark:bg-white/5"
-                    }`}
-                  >
-                    <MaterialIcons
-                      name={isToday ? "local-drink" : "calendar-month"}
-                      size={20}
-                      color={isToday ? "#2badee" : "#94a3b8"}
-                    />
-                  </View>
-                  <View className="flex-col">
-                    <Text className="text-slate-900 dark:text-white font-medium">
-                      {dateLabel}
-                    </Text>
-                    <Text className="text-gray-500 dark:text-gray-400 text-xs">
-                      {log.records} record{log.records !== 1 ? "s" : ""}
-                    </Text>
-                  </View>
-                </View>
-                <View className="flex-col items-end gap-1">
-                  <Text className="text-slate-900 dark:text-white font-bold">
-                    {formatNumber(log.total)} {unit}
-                  </Text>
-                  <View className="h-1.5 w-16 bg-gray-200 dark:bg-white/10 rounded-full overflow-hidden">
-                    <View
-                      className={`h-full ${getProgressColor(log.percentage)} rounded-full`}
-                      style={{ width: `${Math.min(100, log.percentage)}%` }}
-                    />
-                  </View>
-                </View>
-              </View>
-            );
-          })}
-        </View>
+        <DetailedLogs
+          recentLogs={recentLogs}
+          todayKey={todayKey}
+          unit={unit}
+          getProgressColor={getProgressColor}
+          onViewAllPress={() => setShowViewAllModal(true)}
+        />
       </ScrollView>
 
-      {/* View All Modal */}
-      <Modal
+      <ViewAllModal
         visible={showViewAllModal}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setShowViewAllModal(false)}
-      >
-        <View className="flex-1">
-          <Pressable
-            className="absolute inset-0 bg-black/50"
-            onPress={() => setShowViewAllModal(false)}
-          />
-          <View
-            className="absolute bottom-0 left-0 right-0 bg-background-light dark:bg-background-dark rounded-t-3xl"
-            style={{ maxHeight: "90%" }}
-          >
-            <SafeAreaView edges={["bottom"]} className="flex-1">
-              {/* Modal Header */}
-              <View className="flex-row items-center justify-between px-4 py-4 border-b border-gray-200 dark:border-white/10">
-                <Text className="text-slate-900 dark:text-white text-lg font-bold">
-                  All Logs
-                </Text>
-                <Pressable onPress={() => setShowViewAllModal(false)}>
-                  <MaterialIcons name="close" size={24} color="#64748b" />
-                </Pressable>
-              </View>
-
-              {/* Modal Content */}
-              <ScrollView
-                className="flex-1"
-                showsVerticalScrollIndicator={false}
-                contentContainerClassName="pb-4"
-              >
-                {allLogs.length === 0 ? (
-                  <View className="items-center justify-center py-12 px-4">
-                    <MaterialIcons
-                      name="water-drop"
-                      size={48}
-                      color="#94a3b8"
-                    />
-                    <Text className="text-gray-500 dark:text-gray-400 text-sm mt-4">
-                      No logs available
-                    </Text>
-                  </View>
-                ) : (
-                  <View className="flex-col gap-3 px-4 pt-4">
-                    {allLogs.map((log) => {
-                      const isToday = log.key === todayKey;
-                      const dateLabel = isToday
-                        ? "Today"
-                        : log.key === formatDateKey(getDaysAgo(1))
-                          ? "Yesterday"
-                          : formatDate(log.date);
-
-                      return (
-                        <View
-                          key={log.key}
-                          className="flex-row items-center justify-between p-4 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/5"
-                        >
-                          <View className="flex-row items-center gap-4">
-                            <View
-                              className={`flex h-10 w-10 items-center justify-center rounded-full ${
-                                isToday
-                                  ? "bg-primary/10"
-                                  : "bg-gray-100 dark:bg-white/5"
-                              }`}
-                            >
-                              <MaterialIcons
-                                name={
-                                  isToday ? "local-drink" : "calendar-month"
-                                }
-                                size={20}
-                                color={isToday ? "#2badee" : "#94a3b8"}
-                              />
-                            </View>
-                            <View className="flex-col">
-                              <Text className="text-slate-900 dark:text-white font-medium">
-                                {dateLabel}
-                              </Text>
-                              <Text className="text-gray-500 dark:text-gray-400 text-xs">
-                                {log.records} record
-                                {log.records !== 1 ? "s" : ""}
-                              </Text>
-                            </View>
-                          </View>
-                          <View className="flex-col items-end gap-1">
-                            <Text className="text-slate-900 dark:text-white font-bold">
-                              {formatNumber(log.total)} {unit}
-                            </Text>
-                            <View className="h-1.5 w-16 bg-gray-200 dark:bg-white/10 rounded-full overflow-hidden">
-                              <View
-                                className={`h-full ${getProgressColor(
-                                  log.percentage
-                                )} rounded-full`}
-                                style={{
-                                  width: `${Math.min(100, log.percentage)}%`,
-                                }}
-                              />
-                            </View>
-                          </View>
-                        </View>
-                      );
-                    })}
-                  </View>
-                )}
-              </ScrollView>
-            </SafeAreaView>
-          </View>
-        </View>
-      </Modal>
-    </SafeAreaView>
+        onClose={() => setShowViewAllModal(false)}
+        allLogs={allLogs}
+        todayKey={todayKey}
+        unit={unit}
+        getProgressColor={getProgressColor}
+      />
+    </Container>
   );
 }

@@ -2,7 +2,7 @@ import * as schema from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import { useSQLiteContext } from "expo-sqlite";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 type RegisterLog = {
   register_id: number;
@@ -12,7 +12,7 @@ type RegisterLog = {
 
 export function useGetTodayRegisterLogs() {
   const db = useSQLiteContext();
-  const drizzleDb = drizzle(db, { schema });
+  const drizzleDb = useMemo(() => drizzle(db, { schema }), [db]);
   const [logs, setLogs] = useState<RegisterLog[]>([]);
   const [totalMl, setTotalMl] = useState<number>(0);
 

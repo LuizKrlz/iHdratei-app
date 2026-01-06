@@ -2,6 +2,7 @@ import * as schema from "@/db/schema";
 import { ozToMl } from "@/utils/formatting";
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import { useSQLiteContext } from "expo-sqlite";
+import { useMemo } from "react";
 
 type FrequencyEnum =
   | "fifteen_minutes"
@@ -37,7 +38,7 @@ function mapFrequencyToEnum(hours: number): FrequencyEnum {
 
 export function useUpdateSettings() {
   const db = useSQLiteContext();
-  const drizzleDb = drizzle(db, { schema });
+  const drizzleDb = useMemo(() => drizzle(db, { schema }), [db]);
 
   const updateSettings = async (input: SettingsInput) => {
     // Convert goal to ml before saving

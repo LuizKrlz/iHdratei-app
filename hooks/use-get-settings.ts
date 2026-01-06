@@ -1,7 +1,7 @@
 import * as schema from "@/db/schema";
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import { useSQLiteContext } from "expo-sqlite";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 type FrequencyEnum =
   | "fifteen_minutes"
@@ -37,7 +37,7 @@ type Settings = {
 
 export function useGetSettings() {
   const db = useSQLiteContext();
-  const drizzleDb = drizzle(db, { schema });
+  const drizzleDb = useMemo(() => drizzle(db, { schema }), [db]);
   const [settings, setSettings] = useState<Settings>({
     goal: 2500,
     unit: "ml",
