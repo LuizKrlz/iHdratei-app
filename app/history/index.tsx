@@ -2,7 +2,6 @@ import { Container } from "@/components/container";
 import { DayView } from "@/components/history/DayView";
 import { DetailedLogs } from "@/components/history/DetailedLogs";
 import { MonthView } from "@/components/history/MonthView";
-import { ViewAllModal } from "@/components/history/ViewAllModal";
 import { WeekView } from "@/components/history/WeekView";
 import { SegmentedControl } from "@/components/segmented-control";
 import { useGetAggregatedLogsByDate } from "@/hooks/use-get-aggregated-logs-by-date";
@@ -19,15 +18,16 @@ import {
   getWeekStart,
   mlToOz,
 } from "@/utils/formatting";
+import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 
 type Period = "Day" | "Week" | "Month";
 
 export default function History() {
+  const router = useRouter();
   const { goal: goalMl, unit } = useGetSettings();
   const [period, setPeriod] = useState<Period>("Week");
-  const [showViewAllModal, setShowViewAllModal] = useState(false);
 
   const todayKey = getTodayKey();
   const today = useMemo(() => new Date(), []);
@@ -176,27 +176,15 @@ export default function History() {
     return logs;
   }, [recentLogsData, goal, unit]);
 
-  // Get all logs for View All modal
-  const { logs: allLogsData } = useGetAggregatedLogsByDate();
-
-  const allLogs = useMemo(() => {
-    return allLogsData.map((log) => {
-      const total = unit === "oz" ? mlToOz(log.total) : log.total;
-      return {
-        date: log.date,
-        key: log.key,
-        total,
-        records: log.records,
-        percentage: goal > 0 ? Math.min(100, (total / goal) * 100) : 0,
-      };
-    });
-  }, [allLogsData, goal, unit]);
-
   const getProgressColor = (percentage: number) => {
     if (percentage >= 100) return "bg-green-500";
     if (percentage >= 75) return "bg-primary";
     if (percentage >= 50) return "bg-yellow-500";
     return "bg-red-400";
+  };
+
+  const handleDayPress = (dateKey: string) => {
+    router.push(`/history/${dateKey}`);
   };
 
   return (
@@ -206,14 +194,12 @@ export default function History() {
         showsVerticalScrollIndicator={false}
         contentContainerClassName="pb-8"
       >
-        {/* Header */}
         <View className="flex items-center px-4 py-4 pt-6 justify-center sticky top-0 z-20 bg-background-light/95 dark:bg-background-dark/95">
           <Text className="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em]">
             History
           </Text>
         </View>
 
-        {/* Segmented Control */}
         <View className="px-4 py-2">
           <SegmentedControl
             options={[
@@ -226,7 +212,6 @@ export default function History() {
           />
         </View>
 
-        {/* Charts Section - Conditional based on period */}
         {period === "Day" && (
           <DayView dayData={dayData} goal={goal} unit={unit} />
         )}
@@ -240,6 +225,7 @@ export default function History() {
             goal={goal}
             unit={unit}
             todayKey={todayKey}
+            onDayPress={handleDayPress}
           />
         )}
 
@@ -253,6 +239,7 @@ export default function History() {
             unit={unit}
             todayKey={todayKey}
             today={today}
+            onDayPress={handleDayPress}
           />
         )}
 
@@ -261,18 +248,9 @@ export default function History() {
           todayKey={todayKey}
           unit={unit}
           getProgressColor={getProgressColor}
-          onViewAllPress={() => setShowViewAllModal(true)}
+          onItemPress={handleDayPress}
         />
       </ScrollView>
-
-      <ViewAllModal
-        visible={showViewAllModal}
-        onClose={() => setShowViewAllModal(false)}
-        allLogs={allLogs}
-        todayKey={todayKey}
-        unit={unit}
-        getProgressColor={getProgressColor}
-      />
     </Container>
   );
 }

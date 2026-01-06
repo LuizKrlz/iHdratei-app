@@ -1,8 +1,9 @@
 import * as schema from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/expo-sqlite";
+import { useQuery } from "@tanstack/react-query";
 import { useSQLiteContext } from "expo-sqlite";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 
 export type RegisterLogWithDate = {
   register_id: number;
@@ -15,13 +16,11 @@ export type RegisterLogWithDate = {
 export function useGetRegisterLogsByDate(date: Date) {
   const db = useSQLiteContext();
   const drizzleDb = useMemo(() => drizzle(db, { schema }), [db]);
-  const [logs, setLogs] = useState<RegisterLogWithDate[]>([]);
-  const [totalMl, setTotalMl] = useState<number>(0);
-  const [isLoading, setIsLoading] = useState(true);
+  const dateKey = useMemo(() => date.toISOString().split("T")[0], [date]);
 
-  const loadLogs = useCallback(async () => {
-    setIsLoading(true);
-    try {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["register-logs", "date", dateKey],
+    queryFn: async () => {
       const dateStr = date.toISOString().split("T")[0];
 
       const data = await drizzleDb
@@ -52,22 +51,13 @@ export function useGetRegisterLogsByDate(date: Date) {
         };
       });
 
-      setLogs(transformedData);
-      const total = transformedData.reduce((sum, log) => sum + log.amount_ml, 0);
-      setTotalMl(total);
-    } catch (error) {
-      console.error("Error loading register logs by date:", error);
-      setLogs([]);
-      setTotalMl(0);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [drizzleDb, date]);
+      return transformedData;
+    },
+  });
 
-  useEffect(() => {
-    loadLogs();
-  }, [loadLogs]);
+  const logs = data || [];
+  const totalMl = logs.reduce((sum, log) => sum + log.amount_ml, 0);
 
-  return { logs, totalMl, isLoading, loadLogs };
+  return { logs, totalMl, isLoading, error };
 }
 

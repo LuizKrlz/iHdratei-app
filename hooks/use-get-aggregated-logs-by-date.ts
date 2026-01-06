@@ -12,7 +12,7 @@ export function useGetAggregatedLogsByDate(
   startDate?: Date,
   endDate?: Date
 ) {
-  const { logs, isLoading, loadLogs } = useGetRegisterLogsByDateRange(
+  const { logs, isLoading } = useGetRegisterLogsByDateRange(
     startDate,
     endDate
   );
@@ -43,7 +43,6 @@ export function useGetAggregatedLogsByDate(
   return {
     logs: sortedLogs,
     isLoading,
-    loadLogs,
   };
 }
 

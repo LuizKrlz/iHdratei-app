@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { formatMonthName, formatNumber } from "@/utils/formatting";
 import { StatsCard } from "./StatsCard";
 
@@ -21,6 +21,7 @@ interface MonthViewProps {
   unit: string;
   todayKey: string;
   today: Date;
+  onDayPress?: (dateKey: string) => void;
 }
 
 export function MonthView({
@@ -31,6 +32,7 @@ export function MonthView({
   unit,
   todayKey,
   today,
+  onDayPress,
 }: MonthViewProps) {
   return (
     <>
@@ -80,9 +82,8 @@ export function MonthView({
                     day.date.getMonth() === today.getMonth();
                   const intensity = Math.min(100, day.percentage);
 
-                  return (
+                  const dayContent = (
                     <View
-                      key={dayIndex}
                       className={`flex-1 aspect-square rounded-lg border ${
                         isToday
                           ? "border-primary border-2"
@@ -120,6 +121,24 @@ export function MonthView({
                           }}
                         />
                       )}
+                    </View>
+                  );
+
+                  if (onDayPress) {
+                    return (
+                      <Pressable
+                        key={dayIndex}
+                        onPress={() => onDayPress(day.key)}
+                        className="flex-1 active:opacity-70"
+                      >
+                        {dayContent}
+                      </Pressable>
+                    );
+                  }
+
+                  return (
+                    <View key={dayIndex}>
+                      {dayContent}
                     </View>
                   );
                 })}

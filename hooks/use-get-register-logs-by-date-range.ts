@@ -1,8 +1,9 @@
 import * as schema from "@/db/schema";
 import { and, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/expo-sqlite";
+import { useQuery } from "@tanstack/react-query";
 import { useSQLiteContext } from "expo-sqlite";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 
 export type RegisterLogWithDate = {
   register_id: number;
@@ -18,12 +19,19 @@ export function useGetRegisterLogsByDateRange(
 ) {
   const db = useSQLiteContext();
   const drizzleDb = useMemo(() => drizzle(db, { schema }), [db]);
-  const [logs, setLogs] = useState<RegisterLogWithDate[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  
+  const startDateKey = useMemo(
+    () => startDate?.toISOString().split("T")[0] ?? null,
+    [startDate]
+  );
+  const endDateKey = useMemo(
+    () => endDate?.toISOString().split("T")[0] ?? null,
+    [endDate]
+  );
 
-  const loadLogs = useCallback(async () => {
-    setIsLoading(true);
-    try {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["register-logs", "range", startDateKey, endDateKey],
+    queryFn: async () => {
       // Build where conditions
       const conditions = [];
       if (startDate) {
@@ -72,18 +80,11 @@ export function useGetRegisterLogsByDateRange(
         };
       });
 
-      setLogs(transformedData);
-    } catch (error) {
-      console.error("Error loading register logs:", error);
-      setLogs([]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [drizzleDb, startDate, endDate]);
+      return transformedData;
+    },
+  });
 
-  useEffect(() => {
-    loadLogs();
-  }, [loadLogs]);
+  const logs = data || [];
 
-  return { logs, isLoading, loadLogs };
+  return { logs, isLoading, error };
 }

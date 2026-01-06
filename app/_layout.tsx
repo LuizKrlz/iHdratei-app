@@ -1,18 +1,21 @@
 import "@/global.css";
 import { colors } from "@/theme/constants";
 import { MaterialIcons } from "@expo/vector-icons";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import { useFonts } from "expo-font";
 import { Tabs } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { openDatabaseSync, SQLiteProvider } from "expo-sqlite";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 import { ActivityIndicator, useColorScheme } from "react-native";
 
 import migrations from "@/drizzle/migrations";
 
 export const DATABASE_NAME = "ihdratei";
+const STALE_TIME_ONE_MIN = 1000 * 60;
+const GC_TIME_5_MIN = 1000 * 60 * 5;
 
 export default function RootLayout() {
   const expoDb = openDatabaseSync(DATABASE_NAME);
@@ -27,6 +30,19 @@ export default function RootLayout() {
     "Lexend-SemiBold": require("../assets/fonts/Lexend-SemiBold.ttf"),
     "Lexend-Bold": require("../assets/fonts/Lexend-Bold.ttf"),
   });
+
+  const queryClient = useMemo(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: STALE_TIME_ONE_MIN,
+            gcTime: GC_TIME_5_MIN,
+          },
+        },
+      }),
+    []
+  );
 
   useEffect(() => {
     if (loaded || error) {
@@ -44,53 +60,55 @@ export default function RootLayout() {
 
   return (
     <Suspense fallback={<ActivityIndicator size="large" />}>
-      <SQLiteProvider
-        databaseName={DATABASE_NAME}
-        options={{ enableChangeListener: true }}
-        useSuspense
-      >
-        <Tabs
-          screenOptions={{
-            headerShown: false,
-            tabBarActiveTintColor: colors.activeTintColor,
-            tabBarInactiveTintColor: colors.inactiveTintColor,
-            tabBarStyle: {
-              backgroundColor:
-                colorScheme === "dark"
-                  ? colors.backgroundDark
-                  : colors.backgroundLight,
-            },
-          }}
+      <QueryClientProvider client={queryClient}>
+        <SQLiteProvider
+          databaseName={DATABASE_NAME}
+          options={{ enableChangeListener: true }}
+          useSuspense
         >
-          <Tabs.Screen
-            name="index"
-            options={{
-              title: "Home",
-              tabBarIcon: ({ color, size }) => (
-                <MaterialIcons name="water-drop" size={size} color={color} />
-              ),
+          <Tabs
+            screenOptions={{
+              headerShown: false,
+              tabBarActiveTintColor: colors.activeTintColor,
+              tabBarInactiveTintColor: colors.inactiveTintColor,
+              tabBarStyle: {
+                backgroundColor:
+                  colorScheme === "dark"
+                    ? colors.backgroundDark
+                    : colors.backgroundLight,
+              },
             }}
-          />
-          <Tabs.Screen
-            name="history"
-            options={{
-              title: "History",
-              tabBarIcon: ({ color, size }) => (
-                <MaterialIcons name="history" size={size} color={color} />
-              ),
-            }}
-          />
-          <Tabs.Screen
-            name="settings"
-            options={{
-              title: "Settings",
-              tabBarIcon: ({ color, size }) => (
-                <MaterialIcons name="settings" size={size} color={color} />
-              ),
-            }}
-          />
-        </Tabs>
-      </SQLiteProvider>
+          >
+            <Tabs.Screen
+              name="index"
+              options={{
+                title: "Home",
+                tabBarIcon: ({ color, size }) => (
+                  <MaterialIcons name="water-drop" size={size} color={color} />
+                ),
+              }}
+            />
+            <Tabs.Screen
+              name="history"
+              options={{
+                title: "History",
+                tabBarIcon: ({ color, size }) => (
+                  <MaterialIcons name="history" size={size} color={color} />
+                ),
+              }}
+            />
+            <Tabs.Screen
+              name="settings"
+              options={{
+                title: "Settings",
+                tabBarIcon: ({ color, size }) => (
+                  <MaterialIcons name="settings" size={size} color={color} />
+                ),
+              }}
+            />
+          </Tabs>
+        </SQLiteProvider>
+      </QueryClientProvider>
     </Suspense>
   );
 }

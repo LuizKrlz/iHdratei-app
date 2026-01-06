@@ -1,6 +1,6 @@
 import { formatDate, formatNumber } from "@/utils/formatting";
 import { MaterialIcons } from "@expo/vector-icons";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { StatsCard } from "./StatsCard";
 
 interface WeekDayData {
@@ -19,6 +19,7 @@ interface WeekViewProps {
   goal: number;
   unit: string;
   todayKey: string;
+  onDayPress?: (dateKey: string) => void;
 }
 
 export function WeekView({
@@ -28,6 +29,7 @@ export function WeekView({
   bestDay,
   unit,
   todayKey,
+  onDayPress,
 }: WeekViewProps) {
   return (
     <>
@@ -68,9 +70,8 @@ export function WeekView({
               const isHighest =
                 bestDay && day.total === bestDay.total && day.total > 0;
 
-              return (
+              const dayContent = (
                 <View
-                  key={day.key}
                   className="flex-col items-center gap-2 h-full justify-end flex-1"
                 >
                   <View className="relative w-full max-w-[24px] bg-gray-200 dark:bg-white/5 rounded-full h-[80%] overflow-hidden">
@@ -94,6 +95,24 @@ export function WeekView({
                   >
                     {day.dayName}
                   </Text>
+                </View>
+              );
+
+              if (onDayPress) {
+                return (
+                  <Pressable
+                    key={day.key}
+                    onPress={() => onDayPress(day.key)}
+                    className="active:opacity-70 flex-1"
+                  >
+                    {dayContent}
+                  </Pressable>
+                );
+              }
+
+              return (
+                <View key={day.key}>
+                  {dayContent}
                 </View>
               );
             })}

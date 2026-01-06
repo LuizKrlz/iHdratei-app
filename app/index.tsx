@@ -22,7 +22,7 @@ const quickAddAmountsOz = [7, 12, 17];
 export default function DailyTracker() {
   const refModal = useRef<TAddWaterModalRef>(null);
   const { addRegister } = useAddRegisterInDay();
-  const { totalMl, loadTodayLogs } = useGetTodayRegisterLogs();
+  const { totalMl } = useGetTodayRegisterLogs();
   const { goal: goalMl, unit } = useGetSettings();
 
   const goal = unit === "oz" ? mlToOz(goalMl) : goalMl;
@@ -35,7 +35,6 @@ export default function DailyTracker() {
   const handleQuickAdd = async (amount: number) => {
     const amountInMl = unit === "oz" ? ozToMl(amount) : amount;
     await addRegister(amountInMl);
-    await loadTodayLogs();
   };
 
   const handleCustomAdd = async (customAmount: string) => {
@@ -43,7 +42,6 @@ export default function DailyTracker() {
     if (!isNaN(amount) && amount > 0) {
       const amountInMl = unit === "oz" ? ozToMl(amount) : amount;
       await addRegister(amountInMl);
-      await loadTodayLogs();
     }
   };
 
@@ -53,9 +51,7 @@ export default function DailyTracker() {
 
       <View className="flex-1 flex-col items-center justify-center relative">
         <HeaderGoal {...{ todayIntake, goal, unit }} />
-
         <GlassVisualization percentage={percentage} />
-
         <View className="absolute bottom-12">
           <BadgePercentage percentage={percentage} />
         </View>

@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { LogItem } from "./LogItem";
 
 interface LogData {
@@ -14,7 +14,7 @@ interface DetailedLogsProps {
   todayKey: string;
   unit: string;
   getProgressColor: (percentage: number) => string;
-  onViewAllPress: () => void;
+  onItemPress?: (dateKey: string) => void;
 }
 
 export function DetailedLogs({
@@ -22,18 +22,15 @@ export function DetailedLogs({
   todayKey,
   unit,
   getProgressColor,
-  onViewAllPress,
+  onItemPress,
 }: DetailedLogsProps) {
   return (
     <>
       {/* Detailed Logs Header */}
-      <View className="px-4 pb-2 pt-4 flex-row justify-between items-end">
+      <View className="px-4 pb-2 pt-4">
         <Text className="text-slate-900 dark:text-white text-lg font-bold leading-tight">
           Detailed Logs
         </Text>
-        <Pressable onPress={onViewAllPress}>
-          <Text className="text-primary text-sm font-medium">View All</Text>
-        </Pressable>
       </View>
 
       {/* Logs List */}
@@ -45,6 +42,7 @@ export function DetailedLogs({
             todayKey={todayKey}
             unit={unit}
             getProgressColor={getProgressColor}
+            onPress={onItemPress ? () => onItemPress(log.key) : undefined}
           />
         ))}
       </View>

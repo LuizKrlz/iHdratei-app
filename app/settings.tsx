@@ -50,7 +50,6 @@ export default function Settings() {
     frequency,
     wake_up_time,
     bed_time,
-    loadSettings,
   } = useGetSettings();
   const { updateSettings } = useUpdateSettings();
 
@@ -99,7 +98,6 @@ export default function Settings() {
         wake_up_time: data.wakeUpTime,
         bed_time: data.bedTime,
       });
-      await loadSettings();
       Alert.alert("Success", "Settings saved successfully!");
     } catch (error) {
       console.error("Error saving settings:", error);

@@ -1,6 +1,7 @@
 import * as schema from "@/db/schema";
 import { ozToMl } from "@/utils/formatting";
 import { drizzle } from "drizzle-orm/expo-sqlite";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSQLiteContext } from "expo-sqlite";
 import { useMemo } from "react";
 
@@ -39,47 +40,54 @@ function mapFrequencyToEnum(hours: number): FrequencyEnum {
 export function useUpdateSettings() {
   const db = useSQLiteContext();
   const drizzleDb = useMemo(() => drizzle(db, { schema }), [db]);
+  const queryClient = useQueryClient();
 
-  const updateSettings = async (input: SettingsInput) => {
-    // Convert goal to ml before saving
-    const goalInMl = input.unit === "oz" ? ozToMl(input.goal) : input.goal;
+  const mutation = useMutation({
+    mutationFn: async (input: SettingsInput) => {
+      // Convert goal to ml before saving
+      const goalInMl = input.unit === "oz" ? ozToMl(input.goal) : input.goal;
 
-    // Map frequency to enum
-    const frequencyEnum = mapFrequencyToEnum(input.frequency);
+      // Map frequency to enum
+      const frequencyEnum = mapFrequencyToEnum(input.frequency);
 
-    // Convert HH:mm time strings to full timestamps (today's date at that time)
-    const getTimestampFromTime = (timeString: string): string => {
-      // If it's already a timestamp (ISO format), return as is
-      if (timeString.includes("T") || timeString.includes("-")) {
-        return timeString;
-      }
+      // Convert HH:mm time strings to full timestamps (today's date at that time)
+      const getTimestampFromTime = (timeString: string): string => {
+        // If it's already a timestamp (ISO format), return as is
+        if (timeString.includes("T") || timeString.includes("-")) {
+          return timeString;
+        }
 
-      // Otherwise, treat as HH:mm and create timestamp for today
-      const [hours, minutes] = timeString.split(":").map(Number);
-      const today = new Date();
-      today.setHours(hours, minutes, 0, 0);
-      return today.toISOString();
-    };
+        // Otherwise, treat as HH:mm and create timestamp for today
+        const [hours, minutes] = timeString.split(":").map(Number);
+        const today = new Date();
+        today.setHours(hours, minutes, 0, 0);
+        return today.toISOString();
+      };
 
-    const settingsData = {
-      goal: goalInMl,
-      unit_selected: input.unit,
-      enable_reminder: input.enable_reminder,
-      frequency: frequencyEnum,
-      wake_up_time: getTimestampFromTime(input.wake_up_time),
-      bed_time: getTimestampFromTime(input.bed_time),
-    };
+      const settingsData = {
+        goal: goalInMl,
+        unit_selected: input.unit,
+        enable_reminder: input.enable_reminder,
+        frequency: frequencyEnum,
+        wake_up_time: getTimestampFromTime(input.wake_up_time),
+        bed_time: getTimestampFromTime(input.bed_time),
+      };
 
-    // Since settings table has no primary key and should only have one row,
-    // we'll delete all existing rows and insert the new one
-    await drizzleDb.transaction(async (tx) => {
-      // Delete all existing settings rows
-      await tx.delete(schema.settings);
+      // Since settings table has no primary key and should only have one row,
+      // we'll delete all existing rows and insert the new one
+      await drizzleDb.transaction(async (tx) => {
+        // Delete all existing settings rows
+        await tx.delete(schema.settings);
 
-      // Insert the new settings
-      await tx.insert(schema.settings).values(settingsData);
-    });
-  };
+        // Insert the new settings
+        await tx.insert(schema.settings).values(settingsData);
+      });
+    },
+    onSuccess: () => {
+      // Invalidate settings query to trigger refetch
+      queryClient.invalidateQueries({ queryKey: ["settings"] });
+    },
+  });
 
-  return { updateSettings };
+  return { updateSettings: mutation.mutateAsync, ...mutation };
 }

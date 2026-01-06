@@ -1,5 +1,5 @@
 import { MaterialIcons } from "@expo/vector-icons";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { formatDate, formatDateKey, formatNumber, getDaysAgo } from "@/utils/formatting";
 
 interface LogItemData {
@@ -15,9 +15,10 @@ interface LogItemProps {
   todayKey: string;
   unit: string;
   getProgressColor: (percentage: number) => string;
+  onPress?: () => void;
 }
 
-export function LogItem({ log, todayKey, unit, getProgressColor }: LogItemProps) {
+export function LogItem({ log, todayKey, unit, getProgressColor, onPress }: LogItemProps) {
   const isToday = log.key === todayKey;
   const dateLabel = isToday
     ? "Today"
@@ -25,7 +26,7 @@ export function LogItem({ log, todayKey, unit, getProgressColor }: LogItemProps)
       ? "Yesterday"
       : formatDate(log.date);
 
-  return (
+  const content = (
     <View className="flex-row items-center justify-between p-4 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/5">
       <View className="flex-row items-center gap-4">
         <View
@@ -61,5 +62,15 @@ export function LogItem({ log, todayKey, unit, getProgressColor }: LogItemProps)
       </View>
     </View>
   );
+
+  if (onPress) {
+    return (
+      <Pressable onPress={onPress} className="active:opacity-70">
+        {content}
+      </Pressable>
+    );
+  }
+
+  return content;
 }
 
