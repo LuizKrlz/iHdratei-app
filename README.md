@@ -8,9 +8,11 @@ A water intake tracking app built with React Native and Expo. Track your daily h
 - **Visual Progress**: Glass visualization showing your hydration progress
 - **Goal Setting**: Set and customize your daily water intake goal
 - **Unit Support**: Switch between milliliters (ml) and ounces (oz)
-- **History**: View your hydration history over time
-- **Reminders**: Configure customizable water intake reminders
-- **Dark Mode**: Full dark mode support
+- **History Views**: View your hydration history with Day, Week, and Month views
+- **Detailed Statistics**: Track your progress with aggregated data and statistics
+- **Reminders**: Configure customizable water intake reminders with notifications
+- **Dark Mode**: Full dark mode support with automatic system theme detection
+- **Persistent Storage**: SQLite database for reliable data persistence
 
 ## Getting Started
 
@@ -29,7 +31,7 @@ A water intake tracking app built with React Native and Expo. Track your daily h
 
 2. Start the development server:
    ```bash
-   npx expo start
+   npm start
    ```
 
 3. Run on your preferred platform:
@@ -39,31 +41,78 @@ A water intake tracking app built with React Native and Expo. Track your daily h
 
 ## Tech Stack
 
-- **Framework**: Expo ~54.0
+- **Framework**: Expo ~54.0 with React Native New Architecture enabled
 - **UI**: React Native with NativeWind (Tailwind CSS)
-- **Navigation**: Expo Router (file-based routing)
-- **Storage**: AsyncStorage
+- **Navigation**: Expo Router (file-based routing with typed routes)
+- **Database**: Drizzle ORM with SQLite (expo-sqlite)
+- **State Management**: TanStack Query (React Query) for server state
+- **Forms**: React Hook Form with Zod validation
+- **Notifications**: Expo Notifications
 - **Language**: TypeScript
+- **Fonts**: Lexend font family
 
 ## Project Structure
 
 ```
 app/
-  ├── index.tsx          # Main daily tracker screen
-  ├── history.tsx        # History view
-  ├── settings.tsx       # Settings screen
-  └── context/
-      └── WaterContext.tsx  # Global water tracking state
+  ├── _layout.tsx           # Root layout with providers and tabs
+  ├── index.tsx             # Main daily tracker screen
+  ├── settings.tsx          # Settings screen
+  └── history/
+      ├── _layout.tsx       # History layout
+      ├── index.tsx         # History view with Day/Week/Month tabs
+      └── [dateKey].tsx     # Detailed date view
 
 components/
-  ├── GlassVisualization.tsx
-  ├── SegmentedControl.tsx
-  ├── TimePicker.tsx
-  └── ToggleSwitch.tsx
+  ├── container.tsx         # Layout container component
+  ├── glass-visualization.tsx
+  ├── segmented-control.tsx
+  ├── time-picker.tsx
+  ├── toggle-switch.tsx
+  ├── notification-initializer.tsx
+  ├── home/
+  │   ├── add-water-modal.tsx
+  │   ├── badge-percentage.tsx
+  │   ├── header.tsx
+  │   ├── header-goal.tsx
+  │   ├── primary-action-button.tsx
+  │   └── quick-action-chips.tsx
+  ├── history/
+  │   ├── DayView.tsx
+  │   ├── WeekView.tsx
+  │   ├── MonthView.tsx
+  │   ├── DetailedLogs.tsx
+  │   ├── LogItem.tsx
+  │   ├── StatsCard.tsx
+  │   └── ViewAllModal.tsx
+  └── settings/
+      └── reminders-section.tsx
+
+hooks/
+  ├── use-add-register-in-day.ts
+  ├── use-delete-register.ts
+  ├── use-get-aggregated-logs-by-date.ts
+  ├── use-get-register-logs-by-date-range.ts
+  ├── use-get-register-logs-by-date.ts
+  ├── use-get-settings.ts
+  ├── use-get-today-register-logs.ts
+  ├── use-notifications.ts
+  ├── use-reminder-settings.ts
+  └── use-update-settings.ts
+
+db/
+  └── schema.ts             # Drizzle ORM schema definitions
+
+drizzle/
+  └── migrations/           # Database migration files
 
 utils/
-  ├── formatting.ts      # Date and number formatting
-  └── storage.ts         # AsyncStorage utilities
+  ├── formatting.ts         # Date and number formatting utilities
+  ├── notifications.ts      # Notification utilities
+  └── storage.ts            # Storage utilities
+
+theme/
+  └── constants.ts          # Theme constants and colors
 ```
 
 ## Development
@@ -73,3 +122,13 @@ utils/
 - `npm run ios` - Run on iOS
 - `npm run web` - Run on web
 - `npm run lint` - Run ESLint
+
+## Building
+
+The project is configured with EAS Build for production builds:
+
+- Development builds: `eas build --profile development`
+- Preview builds: `eas build --profile preview`
+- Production builds: `eas build --profile production`
+
+See `eas.json` for build configuration details.
