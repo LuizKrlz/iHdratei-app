@@ -11,11 +11,13 @@ import Animated, {
 interface ToggleSwitchProps {
   value: boolean;
   onValueChange: (value: boolean) => void;
+  disabled?: boolean;
 }
 
 export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
   value,
   onValueChange,
+  disabled = false,
 }) => {
   const translateX = useSharedValue(value ? 1 : 0);
 
@@ -42,7 +44,11 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
   });
 
   return (
-    <Pressable onPress={() => onValueChange(!value)}>
+    <Pressable
+      onPress={() => !disabled && onValueChange(!value)}
+      disabled={disabled}
+      style={{ opacity: disabled ? 0.5 : 1 }}
+    >
       <Animated.View
         className="w-11 h-6 rounded-full relative"
         style={animatedTrackStyle}

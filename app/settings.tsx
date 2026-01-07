@@ -30,27 +30,12 @@ const settingsSchema = z.object({
       { message: "Goal must be between 1 and 10000" }
     ),
   selectedUnit: z.enum(["ml", "oz"]),
-  remindersEnabled: z.boolean(),
-  frequency: z.number().min(1).max(4),
-  wakeUpTime: z
-    .string()
-    .regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Invalid time format (HH:mm)"),
-  bedTime: z
-    .string()
-    .regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Invalid time format (HH:mm)"),
 });
 
 type SettingsFormData = z.infer<typeof settingsSchema>;
 
 export default function Settings() {
-  const {
-    goal: goalMl,
-    unit,
-    enable_reminder,
-    frequency,
-    wake_up_time,
-    bed_time,
-  } = useGetSettings();
+  const { goal: goalMl, unit } = useGetSettings();
   const { updateSettings } = useUpdateSettings();
 
   const {
@@ -65,10 +50,6 @@ export default function Settings() {
     defaultValues: {
       dailyGoal: unit === "oz" ? mlToOz(goalMl).toString() : goalMl.toString(),
       selectedUnit: unit,
-      remindersEnabled: enable_reminder,
-      frequency: frequency,
-      wakeUpTime: wake_up_time,
-      bedTime: bed_time,
     },
   });
 
@@ -81,23 +62,16 @@ export default function Settings() {
     reset({
       dailyGoal: goalInCurrentUnit.toString(),
       selectedUnit: unit,
-      remindersEnabled: enable_reminder,
-      frequency: frequency,
-      wakeUpTime: wake_up_time,
-      bedTime: bed_time,
     });
-  }, [goalMl, unit, enable_reminder, frequency, wake_up_time, bed_time, reset]);
+  }, [goalMl, unit, reset]);
 
   const onSubmit = async (data: SettingsFormData) => {
     try {
       await updateSettings({
         goal: parseFloat(data.dailyGoal),
         unit: data.selectedUnit,
-        enable_reminder: data.remindersEnabled,
-        frequency: data.frequency,
-        wake_up_time: data.wakeUpTime,
-        bed_time: data.bedTime,
       });
+
       Alert.alert("Success", "Settings saved successfully!");
     } catch (error) {
       console.error("Error saving settings:", error);
@@ -212,7 +186,7 @@ export default function Settings() {
         </View>
 
         {/* Reminders Section */}
-        <RemindersSection control={control} errors={errors} />
+        <RemindersSection />
 
         {/* Bottom Action Bar */}
         <View className="w-full max-w-lg mx-auto flex-col items-center gap-4 pt-4">

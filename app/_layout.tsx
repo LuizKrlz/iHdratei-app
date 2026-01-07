@@ -5,17 +5,29 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import { useFonts } from "expo-font";
+import * as Notifications from "expo-notifications";
 import { Tabs } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { openDatabaseSync, SQLiteProvider } from "expo-sqlite";
 import { Suspense, useEffect, useMemo } from "react";
 import { ActivityIndicator, useColorScheme } from "react-native";
 
+import { NotificationInitializer } from "@/components/notification-initializer";
 import migrations from "@/drizzle/migrations";
 
 export const DATABASE_NAME = "ihdratei";
 const STALE_TIME_ONE_MIN = 1000 * 60;
 const GC_TIME_5_MIN = 1000 * 60 * 5;
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
+  }),
+});
 
 export default function RootLayout() {
   const expoDb = openDatabaseSync(DATABASE_NAME);
@@ -66,6 +78,7 @@ export default function RootLayout() {
           options={{ enableChangeListener: true }}
           useSuspense
         >
+          <NotificationInitializer />
           <Tabs
             screenOptions={{
               headerShown: false,

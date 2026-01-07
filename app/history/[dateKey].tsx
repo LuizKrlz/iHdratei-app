@@ -1,4 +1,5 @@
 import { Container } from "@/components/container";
+import { useDeleteRegister } from "@/hooks/use-delete-register";
 import { useGetRegisterLogsByDate } from "@/hooks/use-get-register-logs-by-date";
 import { useGetSettings } from "@/hooks/use-get-settings";
 import {
@@ -15,6 +16,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Pressable,
   ScrollView,
   Text,
@@ -32,6 +34,7 @@ export default function DayDetails() {
 
   const { logs, totalMl, isLoading } = useGetRegisterLogsByDate(date);
   const { goal: goalMl, unit } = useGetSettings();
+  const { deleteRegister, isPending: isDeleting } = useDeleteRegister();
   const todayKey = getTodayKey();
 
   const goal = unit === "oz" ? mlToOz(goalMl) : goalMl;
@@ -68,6 +71,26 @@ export default function DayDetails() {
     const period = hours >= 12 ? "PM" : "AM";
     const displayHours = hours % 12 || 12;
     return `${String(displayHours).padStart(2, "0")}:${String(minutes).padStart(2, "0")} ${period}`;
+  };
+
+  const handleDelete = (registerId: number) => {
+    Alert.alert("Delete Entry", "Are you sure you want to delete this entry?", [
+      {
+        text: "Cancel",
+        style: "cancel",
+      },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await deleteRegister(registerId);
+          } catch {
+            Alert.alert("Error", "Failed to delete entry. Please try again.");
+          }
+        },
+      },
+    ]);
   };
 
   return (
@@ -178,9 +201,22 @@ export default function DayDetails() {
                         </Text>
                       </View>
                     </View>
-                    <Text className="text-slate-900 dark:text-white font-bold text-lg">
-                      {formatNumber(amount)} {unit}
-                    </Text>
+                    <View className="flex-row items-center gap-3">
+                      <Text className="text-slate-900 dark:text-white font-bold text-lg">
+                        {formatNumber(amount)} {unit}
+                      </Text>
+                      <Pressable
+                        onPress={() => handleDelete(log.register_id)}
+                        disabled={isDeleting}
+                        className="p-2"
+                      >
+                        <MaterialIcons
+                          name="delete-outline"
+                          size={20}
+                          color={isDeleting ? "#94a3b8" : "#ef4444"}
+                        />
+                      </Pressable>
+                    </View>
                   </View>
                 );
               })}
