@@ -16,6 +16,10 @@ A water intake tracking app built with React Native and Expo. Track your daily h
 
 ## Getting Started
 
+### Screenshot
+![App demo GIF: @ihdratei_video](./@ihdratei_video.gif)
+
+
 ### Prerequisites
 
 - Node.js (v18 or later)
