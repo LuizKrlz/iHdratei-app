@@ -1,21 +1,38 @@
 import { MaterialIcons } from "@expo/vector-icons";
-import { Pressable, Text } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 
 type TPrimaryActionButtonProps = {
   onPress(): void;
+  onLongPress?(): void;
 };
 
-export function PrimaryActionButton({ onPress }: TPrimaryActionButtonProps) {
+export function PrimaryActionButton({
+  onPress,
+  onLongPress,
+}: TPrimaryActionButtonProps) {
   return (
     <Pressable
       onPress={onPress}
-      className="flex flex-row h-14 w-full items-center justify-center gap-2 rounded-2xl bg-primary active:scale-[0.98] shadow-lg"
-      style={{ shadowColor: "#2badee", shadowOpacity: 0.25 }}
+      onLongPress={onLongPress}
+      className="size-24 bg-primary rounded-full flex items-center justify-center active:scale-90 transition-all"
+      style={[
+        styles.neonGlow,
+        {
+          shadowColor: "#00D1FF",
+          shadowOffset: { width: 0, height: 0 },
+          shadowOpacity: 0.4,
+          shadowRadius: 15,
+          elevation: 8,
+        },
+      ]}
     >
-      <MaterialIcons name="local-drink" size={24} color="#ffffff" />
-      <Text className="text-lg font-bold text-white tracking-wide">
-        Log Water Intake
-      </Text>
+      <MaterialIcons name="add" size={48} color="#030816" />
     </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  neonGlow: {
+    // Neon glow effect handled by shadow styles
+  },
+});

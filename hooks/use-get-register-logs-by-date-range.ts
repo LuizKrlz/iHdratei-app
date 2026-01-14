@@ -11,6 +11,7 @@ export type RegisterLogWithDate = {
   unit: string;
   created_at: string;
   date_key: string; // YYYY-MM-DD format
+  goal_ml: number | null; // Goal in ml that was active when this register was created
 };
 
 export function useGetRegisterLogsByDateRange(
@@ -53,6 +54,7 @@ export function useGetRegisterLogsByDateRange(
           amount_ml: schema.registers_log.amount_ml,
           unit: schema.registers_log.unit,
           created_at: schema.registers.created_at,
+          goal_ml: schema.registers.goal_ml,
         })
         .from(schema.registers_log)
         .innerJoin(

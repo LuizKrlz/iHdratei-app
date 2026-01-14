@@ -16,7 +16,7 @@ export function useReminderSettings() {
   const [isLoading, setIsLoading] = useState(true);
   const { requestPermissionAndSchedule } = useNotifications();
 
-  // Carregar configurações do AsyncStorage ao montar
+  // Load settings from AsyncStorage on mount
   useEffect(() => {
     const loadSettings = async () => {
       try {
@@ -42,7 +42,7 @@ export function useReminderSettings() {
     loadSettings();
   }, []);
 
-  // Mapeia frequência em minutos para enum
+  // Map frequency in minutes to enum
   const mapFrequencyToEnum = (minutes: number): FrequencyEnum => {
     switch (minutes) {
       case 15:
@@ -58,7 +58,7 @@ export function useReminderSettings() {
     }
   };
 
-  // Salvar e agendar notificações
+  // Save and schedule notifications
   const saveSettings = async (
     newEnabled: boolean,
     newFrequency: number,
@@ -66,7 +66,7 @@ export function useReminderSettings() {
     newBedTime: string
   ) => {
     try {
-      // Salvar no AsyncStorage
+      // Save to AsyncStorage
       await Promise.all([
         storage.setRemindersEnabled(newEnabled),
         storage.setReminderFrequency(newFrequency),
@@ -74,13 +74,13 @@ export function useReminderSettings() {
         storage.setBedtime(newBedTime),
       ]);
 
-      // Atualizar estado local
+      // Update local state
       setEnabled(newEnabled);
       setFrequency(newFrequency);
       setWakeUpTime(newWakeUpTime);
       setBedTime(newBedTime);
 
-      // Agendar notificações
+      // Schedule notifications
       const frequencyEnum = mapFrequencyToEnum(newFrequency);
       await requestPermissionAndSchedule(
         newEnabled,

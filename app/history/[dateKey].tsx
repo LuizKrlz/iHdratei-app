@@ -37,7 +37,17 @@ export default function DayDetails() {
   const { deleteRegister, isPending: isDeleting } = useDeleteRegister();
   const todayKey = getTodayKey();
 
-  const goal = unit === "oz" ? mlToOz(goalMl) : goalMl;
+  // Use saved goal_ml for past days, current goal for today (fallback to current if null)
+  const dayGoalMl = useMemo(() => {
+    if (dateKey === todayKey) {
+      return goalMl; // Use current goal for today
+    }
+    // For past days, use goal_ml from first log, fallback to current goal if null
+    const firstLog = logs[0];
+    return firstLog?.goal_ml ?? goalMl;
+  }, [dateKey, todayKey, logs, goalMl]);
+
+  const goal = unit === "oz" ? mlToOz(dayGoalMl) : dayGoalMl;
   const total = unit === "oz" ? mlToOz(totalMl) : totalMl;
   const percentage = goal > 0 ? Math.min(100, (total / goal) * 100) : 0;
 

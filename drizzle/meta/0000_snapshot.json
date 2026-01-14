@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "a5ca0f69-8381-49f6-9d6a-a298b43b0622",
+  "id": "a336b349-da23-484c-80fa-a2b70f919d87",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "registers": {
@@ -21,6 +21,13 @@
           "notNull": true,
           "autoincrement": false,
           "default": "(current_timestamp)"
+        },
+        "goal_ml": {
+          "name": "goal_ml",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {},
@@ -78,6 +85,13 @@
     "settings": {
       "name": "settings",
       "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
         "goal": {
           "name": "goal",
           "type": "integer",
@@ -93,38 +107,6 @@
           "notNull": true,
           "autoincrement": false,
           "default": "'ml'"
-        },
-        "enable_reminder": {
-          "name": "enable_reminder",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
-        },
-        "frequency": {
-          "name": "frequency",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'fifteen_minutes'"
-        },
-        "wake_up_time": {
-          "name": "wake_up_time",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "(current_timestamp)"
-        },
-        "bed_time": {
-          "name": "bed_time",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "(current_timestamp)"
         }
       },
       "indexes": {},

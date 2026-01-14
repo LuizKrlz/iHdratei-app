@@ -1,6 +1,7 @@
 CREATE TABLE `registers` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-	`created_at` text DEFAULT (current_timestamp) NOT NULL
+	`created_at` text DEFAULT (current_timestamp) NOT NULL,
+	`goal_ml` integer
 );
 --> statement-breakpoint
 CREATE TABLE `registers_log` (
@@ -11,10 +12,7 @@ CREATE TABLE `registers_log` (
 );
 --> statement-breakpoint
 CREATE TABLE `settings` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`goal` integer DEFAULT 2500 NOT NULL,
-	`unit_selected` text DEFAULT 'ml' NOT NULL,
-	`enable_reminder` integer DEFAULT false NOT NULL,
-	`frequency` text DEFAULT 'fifteen_minutes',
-	`wake_up_time` text DEFAULT (current_timestamp),
-	`bed_time` text DEFAULT (current_timestamp)
+	`unit_selected` text DEFAULT 'ml' NOT NULL
 );

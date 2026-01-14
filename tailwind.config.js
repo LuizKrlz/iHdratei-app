@@ -10,6 +10,8 @@ module.exports = {
       colors: {
         primary: colors.primary,
         "primary-dark": colors.primaryDark,
+        "deep-blue": colors.deepBlue,
+        "surface-blue": colors.surfaceBlue,
         "background-light": colors.backgroundLight,
         "background-dark": colors.backgroundDark,
         "surface-dark": colors.surfaceDark,

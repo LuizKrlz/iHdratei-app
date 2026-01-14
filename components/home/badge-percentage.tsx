@@ -1,13 +1,32 @@
-import { MaterialIcons } from "@expo/vector-icons";
-import { Text, View } from "react-native";
+import { StyleSheet, Text, useColorScheme, View } from "react-native";
 
 export function BadgePercentage({ percentage }: { percentage: number }) {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
+
   return (
-    <View className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-surface-light dark:bg-surface-dark shadow-lg border border-slate-100 dark:border-slate-700">
-      <MaterialIcons name="water-drop" size={18} color="#2badee" />
-      <Text className="text-sm font-bold text-slate-800 dark:text-white ml-1.5">
-        {percentage}%
-      </Text>
+    <View
+      className={`absolute -bottom-2 border border-primary/30 px-5 py-2 rounded-full ${
+        isDark ? "bg-surface-blue" : "bg-white"
+      }`}
+      style={[
+        styles.neonGlow,
+        {
+          shadowColor: "#00D1FF",
+          shadowOffset: { width: 0, height: 0 },
+          shadowOpacity: isDark ? 0.4 : 0.2,
+          shadowRadius: 15,
+          elevation: 8,
+        },
+      ]}
+    >
+      <Text className="text-primary font-bold text-base">{percentage}%</Text>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  neonGlow: {
+    // Additional glow effect
+  },
+});

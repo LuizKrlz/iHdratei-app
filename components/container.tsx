@@ -6,7 +6,7 @@ import {
 
 export function Container({ children }: SafeAreaViewProps) {
   return (
-    <SafeAreaView className="flex-1 bg-background-light dark:bg-background-dark">
+    <SafeAreaView className={`flex-1 bg-background-light dark:bg-deep-blue`}>
       {children}
     </SafeAreaView>
   );

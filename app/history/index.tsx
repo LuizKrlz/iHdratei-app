@@ -31,7 +31,8 @@ export default function History() {
 
   const todayKey = getTodayKey();
   const today = useMemo(() => new Date(), []);
-  const goal = unit === "oz" ? mlToOz(goalMl) : goalMl;
+  // Current goal converted to selected unit (for components that need it)
+  const currentGoal = unit === "oz" ? mlToOz(goalMl) : goalMl;
 
   // Get today's logs
   const { logs: todayLogs } = useGetAggregatedLogsByDate(today, today);
@@ -40,7 +41,10 @@ export default function History() {
     const todayLog = todayLogs.find((log) => log.key === todayKey);
     const totalMl = todayLog?.total || 0;
     const total = unit === "oz" ? mlToOz(totalMl) : totalMl;
-    const percentage = goal > 0 ? Math.min(100, (total / goal) * 100) : 0;
+    // For today, use current goal from settings
+    const dayGoalMl = goalMl;
+    const dayGoal = unit === "oz" ? mlToOz(dayGoalMl) : dayGoalMl;
+    const percentage = dayGoal > 0 ? Math.min(100, (total / dayGoal) * 100) : 0;
     const records = todayLog?.records || 0;
 
     return {
@@ -50,7 +54,7 @@ export default function History() {
       percentage,
       records,
     };
-  }, [today, todayKey, todayLogs, goal, unit]);
+  }, [today, todayKey, todayLogs, goalMl, unit]);
 
   // Calculate weekly data
   const weekDates = useMemo(() => {
@@ -72,10 +76,15 @@ export default function History() {
       const dayLog = weekLogs.find((log) => log.key === key);
       const totalMl = dayLog?.total || 0;
       const total = unit === "oz" ? mlToOz(totalMl) : totalMl;
-      const percentage = goal > 0 ? Math.min(100, (total / goal) * 100) : 0;
+      // Use saved goal_ml for past days, current goal for today (fallback to current if null)
+      const isToday = key === todayKey;
+      const dayGoalMl = isToday ? goalMl : (dayLog?.goal_ml ?? goalMl);
+      const dayGoal = unit === "oz" ? mlToOz(dayGoalMl) : dayGoalMl;
+      const percentage =
+        dayGoal > 0 ? Math.min(100, (total / dayGoal) * 100) : 0;
       return { date, key, total, percentage, dayName: getShortDayName(date) };
     });
-  }, [weekDates, weekLogs, goal, unit]);
+  }, [weekDates, weekLogs, goalMl, unit, todayKey]);
 
   // Calculate weekly total
   const weeklyTotal = useMemo(() => {
@@ -113,11 +122,16 @@ export default function History() {
         const dayLog = monthLogs.find((log) => log.key === key);
         const totalMl = dayLog?.total || 0;
         const total = unit === "oz" ? mlToOz(totalMl) : totalMl;
-        const percentage = goal > 0 ? Math.min(100, (total / goal) * 100) : 0;
+        // Use saved goal_ml for past days, current goal for today (fallback to current if null)
+        const isToday = key === todayKey;
+        const dayGoalMl = isToday ? goalMl : (dayLog?.goal_ml ?? goalMl);
+        const dayGoal = unit === "oz" ? mlToOz(dayGoalMl) : dayGoalMl;
+        const percentage =
+          dayGoal > 0 ? Math.min(100, (total / dayGoal) * 100) : 0;
         return { date, key, total, percentage, day: date.getDate() };
       })
     );
-  }, [monthCalendarGrid, monthLogs, goal, unit]);
+  }, [monthCalendarGrid, monthLogs, goalMl, unit, todayKey]);
 
   // Calculate monthly total
   const monthlyTotal = useMemo(() => {
@@ -162,6 +176,12 @@ export default function History() {
       const totalMl = dayLog?.total || 0;
       const total = unit === "oz" ? mlToOz(totalMl) : totalMl;
       const records = dayLog?.records || 0;
+      // Use saved goal_ml for past days, current goal for today (fallback to current if null)
+      const isToday = key === todayKey;
+      const dayGoalMl = isToday ? goalMl : (dayLog?.goal_ml ?? goalMl);
+      const dayGoal = unit === "oz" ? mlToOz(dayGoalMl) : dayGoalMl;
+      const percentage =
+        dayGoal > 0 ? Math.min(100, (total / dayGoal) * 100) : 0;
 
       if (total > 0 || i === 0) {
         logs.push({
@@ -169,12 +189,12 @@ export default function History() {
           key,
           total,
           records,
-          percentage: goal > 0 ? Math.min(100, (total / goal) * 100) : 0,
+          percentage,
         });
       }
     }
     return logs;
-  }, [recentLogsData, goal, unit]);
+  }, [recentLogsData, goalMl, unit, todayKey]);
 
   const getProgressColor = (percentage: number) => {
     if (percentage >= 100) return "bg-green-500";
@@ -213,7 +233,7 @@ export default function History() {
         </View>
 
         {period === "Day" && (
-          <DayView dayData={dayData} goal={goal} unit={unit} />
+          <DayView dayData={dayData} goal={currentGoal} unit={unit} />
         )}
 
         {period === "Week" && (
@@ -222,7 +242,7 @@ export default function History() {
             weeklyTotal={weeklyTotal}
             dailyAverage={dailyAverage}
             bestDay={bestDay}
-            goal={goal}
+            goal={currentGoal}
             unit={unit}
             todayKey={todayKey}
             onDayPress={handleDayPress}
@@ -235,7 +255,7 @@ export default function History() {
             monthlyTotal={monthlyTotal}
             monthlyAverage={monthlyAverage}
             bestDayInMonth={bestDayInMonth}
-            goal={goal}
+            goal={currentGoal}
             unit={unit}
             todayKey={todayKey}
             today={today}

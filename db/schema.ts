@@ -6,6 +6,7 @@ export const registers = sqliteTable("registers", {
   created_at: text("created_at")
     .notNull()
     .default(sql`(current_timestamp)`),
+  goal_ml: integer("goal_ml"),
 });
 
 export const registers_log = sqliteTable("registers_log", {
@@ -17,6 +18,7 @@ export const registers_log = sqliteTable("registers_log", {
 });
 
 export const settings = sqliteTable("settings", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   goal: integer("goal").notNull().default(2500),
   unit_selected: text("unit_selected").notNull().default("ml"),
 });

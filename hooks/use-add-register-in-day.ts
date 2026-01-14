@@ -12,7 +12,13 @@ export function useAddRegisterInDay() {
   const mutation = useMutation({
     mutationFn: async (amountMl: number) => {
       return await drizzleDb.transaction(async (tx) => {
-        await tx.insert(schema.registers).values({});
+        // Get current goal from settings
+        const settings = await tx.select().from(schema.settings).limit(1);
+        const currentGoalMl = settings[0]?.goal ?? 2500; // Default to 2500ml if no settings found
+
+        await tx.insert(schema.registers).values({
+          goal_ml: currentGoalMl,
+        });
 
         const result = await db.getFirstAsync<{ id: number }>(
           "SELECT last_insert_rowid() as id"
@@ -35,6 +41,8 @@ export function useAddRegisterInDay() {
     onSuccess: () => {
       // Invalidate all register log queries to trigger refetch
       queryClient.invalidateQueries({ queryKey: ["register-logs"] });
+      // Invalidate today-goal query to trigger refetch (in case this is the first register of the day)
+      queryClient.invalidateQueries({ queryKey: ["today-goal"] });
     },
   });
 

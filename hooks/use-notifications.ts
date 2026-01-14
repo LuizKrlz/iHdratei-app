@@ -4,11 +4,11 @@ import { cancelAllScheduledNotifications, requestNotificationPermission } from "
 import { cancelTodayNotifications, scheduleTodayNotifications } from "@/utils/notification-scheduler";
 
 /**
- * Hook para gerenciar notificações de lembrete
+ * Hook to manage reminder notifications
  */
 export function useNotifications() {
   /**
-   * Solicita permissão e agenda notificações se concedida
+   * Requests permission and schedules notifications if granted
    * Uses the new scheduling approach with Date triggers
    */
   const requestPermissionAndSchedule = useCallback(
@@ -19,12 +19,12 @@ export function useNotifications() {
       bedTime: string
     ): Promise<boolean> => {
       if (!enabled) {
-        // Se desabilitado, cancela todas as notificações
+        // If disabled, cancel all notifications
         await cancelAllScheduledNotifications();
         return true;
       }
 
-      // Solicita permissão
+      // Request permission
       const hasPermission = await requestNotificationPermission();
 
       if (!hasPermission) {

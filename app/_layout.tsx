@@ -1,18 +1,17 @@
 import "@/global.css";
-import { colors } from "@/theme/constants";
-import { MaterialIcons } from "@expo/vector-icons";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import { useFonts } from "expo-font";
 import * as Notifications from "expo-notifications";
-import { Tabs } from "expo-router";
+import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { openDatabaseSync, SQLiteProvider } from "expo-sqlite";
 import { Suspense, useEffect, useMemo } from "react";
-import { ActivityIndicator, useColorScheme } from "react-native";
+import { ActivityIndicator } from "react-native";
 
 import { NotificationInitializer } from "@/components/notification-initializer";
+
 import migrations from "@/drizzle/migrations";
 
 export const DATABASE_NAME = "ihdratei";
@@ -32,9 +31,8 @@ Notifications.setNotificationHandler({
 export default function RootLayout() {
   const expoDb = openDatabaseSync(DATABASE_NAME);
   const db = drizzle(expoDb);
-  const { success } = useMigrations(db, migrations);
+  const { success, error: errorMigration } = useMigrations(db, migrations);
 
-  const colorScheme = useColorScheme();
   const [loaded, error] = useFonts({
     "Lexend-Light": require("../assets/fonts/Lexend-Light.ttf"),
     "Lexend-Regular": require("../assets/fonts/Lexend-Regular.ttf"),
@@ -55,6 +53,10 @@ export default function RootLayout() {
       }),
     []
   );
+
+  useEffect(() => {
+    console.log(errorMigration);
+  }, [errorMigration]);
 
   useEffect(() => {
     if (loaded || error) {
@@ -79,47 +81,23 @@ export default function RootLayout() {
           useSuspense
         >
           <NotificationInitializer />
-          <Tabs
+          <Stack
+            initialRouteName="onboarding/index"
             screenOptions={{
               headerShown: false,
-              tabBarActiveTintColor: colors.activeTintColor,
-              tabBarInactiveTintColor: colors.inactiveTintColor,
-              tabBarStyle: {
-                backgroundColor:
-                  colorScheme === "dark"
-                    ? colors.backgroundDark
-                    : colors.backgroundLight,
-              },
+              // tabBarActiveTintColor: colors.activeTintColor,
+              // tabBarInactiveTintColor: colors.inactiveTintColor,
+              // tabBarStyle: {
+              //   backgroundColor:
+              //     colorScheme === "dark"
+              //       ? colors.backgroundDark
+              //       : colors.backgroundLight,
+              // },
             }}
           >
-            <Tabs.Screen
-              name="index"
-              options={{
-                title: "Home",
-                tabBarIcon: ({ color, size }) => (
-                  <MaterialIcons name="water-drop" size={size} color={color} />
-                ),
-              }}
-            />
-            <Tabs.Screen
-              name="history"
-              options={{
-                title: "History",
-                tabBarIcon: ({ color, size }) => (
-                  <MaterialIcons name="history" size={size} color={color} />
-                ),
-              }}
-            />
-            <Tabs.Screen
-              name="settings"
-              options={{
-                title: "Settings",
-                tabBarIcon: ({ color, size }) => (
-                  <MaterialIcons name="settings" size={size} color={color} />
-                ),
-              }}
-            />
-          </Tabs>
+            <Stack.Screen name="onboarding/index" />
+            {/* <Stack.Screen name="(tabs)" /> */}
+          </Stack>
         </SQLiteProvider>
       </QueryClientProvider>
     </Suspense>
