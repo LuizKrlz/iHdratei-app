@@ -12,6 +12,7 @@ import { QuickActionChips } from "@/components/home/quick-action-chips";
 import { useAddRegisterInDay } from "@/hooks/use-add-register-in-day";
 import { useGetSettings } from "@/hooks/use-get-settings";
 import { useGetTodayRegisterLogs } from "@/hooks/use-get-today-register-logs";
+import { useGoalCompletionNotifications } from "@/hooks/use-goal-completion-notifications";
 import { mlToOz, ozToMl } from "@/utils/formatting";
 import React, { useRef } from "react";
 import { View } from "react-native";
@@ -24,6 +25,9 @@ export default function DailyTracker() {
   const { addRegister } = useAddRegisterInDay();
   const { totalMl } = useGetTodayRegisterLogs();
   const { goal: goalMl, unit } = useGetSettings();
+
+  // Watch for goal completion and handle notifications
+  useGoalCompletionNotifications(totalMl, goalMl);
 
   const goal = unit === "oz" ? mlToOz(goalMl) : goalMl;
   const todayIntake = unit === "oz" ? mlToOz(totalMl) : totalMl;

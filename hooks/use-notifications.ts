@@ -1,30 +1,7 @@
 import { useCallback } from "react";
 import { Alert } from "react-native";
-import {
-  cancelAllScheduledNotifications,
-  requestNotificationPermission,
-  scheduleReminderNotifications,
-} from "@/utils/notifications";
-
-/**
- * Mapeia a frequência em minutos para o valor do enum do banco
- */
-export function mapFrequencyToMinutes(
-  frequency: "fifteen_minutes" | "half_hour" | "forty_five_minutes" | "one_hour"
-): number {
-  switch (frequency) {
-    case "fifteen_minutes":
-      return 15;
-    case "half_hour":
-      return 30;
-    case "forty_five_minutes":
-      return 45;
-    case "one_hour":
-      return 60;
-    default:
-      return 60;
-  }
-}
+import { cancelAllScheduledNotifications, requestNotificationPermission } from "@/utils/notifications";
+import { cancelTodayNotifications, scheduleTodayNotifications } from "@/utils/notification-scheduler";
 
 /**
  * Hook para gerenciar notificações de lembrete
@@ -32,6 +9,7 @@ export function mapFrequencyToMinutes(
 export function useNotifications() {
   /**
    * Solicita permissão e agenda notificações se concedida
+   * Uses the new scheduling approach with Date triggers
    */
   const requestPermissionAndSchedule = useCallback(
     async (
@@ -58,19 +36,11 @@ export function useNotifications() {
         return false;
       }
 
-      // Cancela notificações antigas antes de agendar novas
-      await cancelAllScheduledNotifications();
-
-      // Calcula intervalo em minutos
-      const intervalMinutes = mapFrequencyToMinutes(frequency);
-
       try {
-        // Agenda novas notificações
-        await scheduleReminderNotifications(
-          wakeUpTime,
-          bedTime,
-          intervalMinutes
-        );
+        // Cancel today's notifications before scheduling new ones (in case settings changed)
+        await cancelTodayNotifications();
+        // Schedule notifications for today using the new service
+        await scheduleTodayNotifications();
         return true;
       } catch (error) {
         console.error("Error scheduling notifications:", error);

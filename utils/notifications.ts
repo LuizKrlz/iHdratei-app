@@ -16,31 +16,14 @@ export async function requestNotificationPermission(): Promise<boolean> {
   );
 }
 
-export async function scheduleDailyNotification({
-  identifier,
-  hour,
-  minute,
-  title,
-  body,
-}: {
-  identifier: string;
-  hour: number;
-  minute: number;
-  title: string;
-  body: string;
-}): Promise<string> {
-  return Notifications.scheduleNotificationAsync({
-    identifier,
-    content: {
-      title,
-      body,
-    },
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.DAILY,
-      hour,
-      minute,
-    },
-  });
+/**
+ * Generates a date key in yyyy-mm-dd format
+ */
+export function getDateKey(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 export async function cancelScheduledNotificationAsync(identifier: string) {
@@ -80,10 +63,21 @@ export function calculateNotificationTimes(
   return times;
 }
 
+/**
+ * Schedules reminder notifications for a specific date using Date triggers
+ * @param date - The date to schedule notifications for
+ * @param wakeUpTime - Wake up time in "HH:mm" format
+ * @param bedTime - Bedtime in "HH:mm" format
+ * @param intervalMinutes - Interval between notifications (15, 30, 45, or 60)
+ * @param onlyFuture - If true, only schedule notifications with times in the future (for today). If false, schedule all times (for tomorrow).
+ * @returns Array of notification identifiers
+ */
 export async function scheduleReminderNotifications(
+  date: Date,
   wakeUpTime: string,
   bedTime: string,
-  intervalMinutes: number
+  intervalMinutes: number,
+  onlyFuture: boolean = false
 ): Promise<string[]> {
   const times = calculateNotificationTimes(
     wakeUpTime,
@@ -91,16 +85,37 @@ export async function scheduleReminderNotifications(
     intervalMinutes
   );
   const identifiers: string[] = [];
+  const dateKey = getDateKey(date);
+  const now = new Date();
 
   for (const { hour, minute } of times) {
-    const identifier = `reminder-${hour.toString().padStart(2, "0")}-${minute.toString().padStart(2, "0")}`;
-    await scheduleDailyNotification({
-      identifier,
+    const notificationDate = new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate(),
       hour,
-      minute,
-      title: "💧 Time to hydrate!",
-      body: "Don't forget to drink water and log it in the app",
+      minute
+    );
+
+    // Skip past notifications if onlyFuture is true
+    if (onlyFuture && notificationDate <= now) {
+      continue;
+    }
+
+    const identifier = `reminder-${dateKey}:${hour.toString().padStart(2, "0")}`;
+    
+    await Notifications.scheduleNotificationAsync({
+      identifier,
+      content: {
+        title: "💧 Time to hydrate!",
+        body: "Don't forget to drink water and log it in the app",
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: notificationDate,
+      },
     });
+    
     identifiers.push(identifier);
   }
 

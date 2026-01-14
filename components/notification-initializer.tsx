@@ -1,51 +1,41 @@
-import { useNotifications } from "@/hooks/use-notifications";
+import { requestNotificationPermission } from "@/utils/notifications";
+import {
+  hasAnyFutureNotifications,
+  scheduleTodayNotifications,
+} from "@/utils/notification-scheduler";
 import { storage } from "@/utils/storage";
 import { useEffect, useState } from "react";
 
 /**
- * Componente que verifica e agenda notificações ao iniciar o app
- * se os reminders estiverem habilitados
+ * Component that implements the fallback flow for notifications:
+ * On app open, checks if any future notifications exist.
+ * If not, schedules notifications for today.
  */
 export function NotificationInitializer() {
   const [isLoading, setIsLoading] = useState(true);
-  const { requestPermissionAndSchedule } = useNotifications();
 
   useEffect(() => {
     const initializeNotifications = async () => {
       try {
-        const [enabled, frequency, wakeUpTime, bedTime] = await Promise.all([
-          storage.getRemindersEnabled(),
-          storage.getReminderFrequency(),
-          storage.getWakeUpTime(),
-          storage.getBedtime(),
-        ]);
+        const enabled = await storage.getRemindersEnabled();
 
         if (!enabled) {
           setIsLoading(false);
           return;
         }
 
-        const frequencyEnum = (() => {
-          switch (frequency) {
-            case 15:
-              return "fifteen_minutes" as const;
-            case 30:
-              return "half_hour" as const;
-            case 45:
-              return "forty_five_minutes" as const;
-            case 60:
-              return "one_hour" as const;
-            default:
-              return "one_hour" as const;
-          }
-        })();
+        // Check if there are any future notifications
+        const hasFutureNotifications = await hasAnyFutureNotifications();
 
-        await requestPermissionAndSchedule(
-          enabled,
-          frequencyEnum,
-          wakeUpTime,
-          bedTime
-        );
+        // If no future notifications exist, schedule today's notifications
+        if (!hasFutureNotifications) {
+          // Request permission if needed
+          const hasPermission = await requestNotificationPermission();
+
+          if (hasPermission) {
+            await scheduleTodayNotifications();
+          }
+        }
       } catch (error) {
         console.error("Error initializing notifications:", error);
       } finally {
@@ -54,7 +44,7 @@ export function NotificationInitializer() {
     };
 
     initializeNotifications();
-  }, [requestPermissionAndSchedule]);
+  }, []);
 
   return null;
 }
