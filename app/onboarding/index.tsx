@@ -1,6 +1,8 @@
+import { AnimatedLightLeakCircle } from "@/components/onboarding/animated-light-leak-circle";
 import { colors } from "@/theme/constants";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useEffect } from "react";
 import {
   Platform,
   Pressable,
@@ -9,9 +11,54 @@ import {
   Text,
   View,
 } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from "react-native-reanimated";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Onboarding() {
   const router = useRouter();
+
+  // Animation values for title and description
+  const titleOpacity = useSharedValue(0);
+  const titleTranslateY = useSharedValue(20);
+  const descriptionOpacity = useSharedValue(0);
+  const descriptionTranslateY = useSharedValue(20);
+
+  // Animated styles
+  const titleAnimatedStyle = useAnimatedStyle(() => {
+    return {
+      opacity: titleOpacity.value,
+      transform: [{ translateY: titleTranslateY.value }],
+    };
+  });
+
+  const descriptionAnimatedStyle = useAnimatedStyle(() => {
+    return {
+      opacity: descriptionOpacity.value,
+      transform: [{ translateY: descriptionTranslateY.value }],
+    };
+  });
+
+  // Trigger animations on mount
+  useEffect(() => {
+    const timingConfig = {
+      duration: 600,
+      easing: Easing.out(Easing.ease),
+    };
+
+    // Title appears first after bottom circles finish (around 1000ms)
+    titleOpacity.value = withDelay(1000, withTiming(1, timingConfig));
+    titleTranslateY.value = withDelay(1000, withTiming(0, timingConfig));
+
+    // Description appears slightly after title
+    descriptionOpacity.value = withDelay(1200, withTiming(1, timingConfig));
+    descriptionTranslateY.value = withDelay(1200, withTiming(0, timingConfig));
+  }, [titleOpacity, titleTranslateY, descriptionOpacity, descriptionTranslateY]);
 
   const handleGetStarted = () => {
     router.push("/onboarding/goal");
@@ -23,17 +70,26 @@ export default function Onboarding() {
       <View className="relative flex-1 w-full flex-col overflow-hidden bg-deep-blue">
         {/* Light Leak Effects - Top Left */}
         <View className="absolute top-0 left-0 w-96 h-96" pointerEvents="none">
-          <View
-            className="absolute top-0 left-0 w-full h-full rounded-full"
-            style={styles.lightLeakTopLeft1}
+          <AnimatedLightLeakCircle
+            size="w-full h-full"
+            finalTranslateX={-100}
+            finalTranslateY={-100}
+            backgroundColor={`${colors.primary}26`}
+            delay={0}
           />
-          <View
-            className="absolute top-0 left-0 w-3/4 h-3/4 rounded-full"
-            style={styles.lightLeakTopLeft2}
+          <AnimatedLightLeakCircle
+            size="w-3/4 h-3/4"
+            finalTranslateX={-75}
+            finalTranslateY={-75}
+            backgroundColor={`${colors.primary}1F`}
+            delay={100}
           />
-          <View
-            className="absolute top-0 left-0 w-1/2 h-1/2 rounded-full"
-            style={styles.lightLeakTopLeft3}
+          <AnimatedLightLeakCircle
+            size="w-1/2 h-1/2"
+            finalTranslateX={-50}
+            finalTranslateY={-50}
+            backgroundColor={`${colors.primary}19`}
+            delay={200}
           />
         </View>
 
@@ -42,13 +98,21 @@ export default function Onboarding() {
           className="absolute bottom-0 right-0 w-80 h-80"
           pointerEvents="none"
         >
-          <View
-            className="absolute bottom-0 right-0 w-full h-full rounded-full"
-            style={styles.lightLeakBottomRight1}
+          <AnimatedLightLeakCircle
+            size="w-full h-full"
+            finalTranslateX={80}
+            finalTranslateY={80}
+            backgroundColor={`${colors.primary}1A`}
+            delay={850}
+            position="bottom-right"
           />
-          <View
-            className="absolute bottom-0 right-0 w-3/4 h-3/4 rounded-full"
-            style={styles.lightLeakBottomRight2}
+          <AnimatedLightLeakCircle
+            size="w-3/4 h-3/4"
+            finalTranslateX={60}
+            finalTranslateY={60}
+            backgroundColor={`${colors.primary}14`}
+            delay={950}
+            position="bottom-right"
           />
         </View>
 
@@ -100,17 +164,17 @@ export default function Onboarding() {
           </View>
 
           {/* Welcome Text */}
-          <View className="px-8 mt-10">
+          <Animated.View className="px-8 mt-10" style={titleAnimatedStyle}>
             <Text
               className="text-white tracking-tight text-[36px] font-bold leading-tight text-center"
               style={styles.neonText}
             >
               Welcome to iHdratei
             </Text>
-          </View>
+          </Animated.View>
 
           {/* Description Text */}
-          <View className="px-10 mt-5">
+          <Animated.View className="px-10 mt-5" style={descriptionAnimatedStyle}>
             <Text
               className="text-lg leading-relaxed text-center"
               style={{
@@ -121,7 +185,7 @@ export default function Onboarding() {
               Step into a world of vibrant health. Your journey to perfect
               hydration starts here.
             </Text>
-          </View>
+          </Animated.View>
         </View>
 
         {/* Bottom Section */}
@@ -151,7 +215,7 @@ export default function Onboarding() {
           </Pressable>
 
           {/* Bottom Divider */}
-          <View className="mt-8 h-1 w-32 bg-white/20 rounded-full" />
+          <SafeAreaView edges={["bottom"]} />
         </View>
       </View>
     </View>
@@ -160,24 +224,19 @@ export default function Onboarding() {
 
 const styles = StyleSheet.create({
   lightLeakTopLeft1: {
-    backgroundColor: `${colors.primary}26`, // 15% opacity
-    transform: [{ translateX: -100 }, { translateY: -100 }],
+    // Transform and backgroundColor are now handled by AnimatedLightLeakCircle component
   },
   lightLeakTopLeft2: {
-    backgroundColor: `${colors.primary}1F`, // 12% opacity
-    transform: [{ translateX: -75 }, { translateY: -75 }],
+    // Transform and backgroundColor are now handled by AnimatedLightLeakCircle component
   },
   lightLeakTopLeft3: {
-    backgroundColor: `${colors.primary}19`, // 10% opacity
-    transform: [{ translateX: -50 }, { translateY: -50 }],
+    // Transform and backgroundColor are now handled by AnimatedLightLeakCircle component
   },
   lightLeakBottomRight1: {
-    backgroundColor: `${colors.primary}1A`, // 10% opacity
-    transform: [{ translateX: 80 }, { translateY: 80 }],
+    // Transform and backgroundColor are now handled by AnimatedLightLeakCircle component
   },
   lightLeakBottomRight2: {
-    backgroundColor: `${colors.primary}14`, // 8% opacity
-    transform: [{ translateX: 60 }, { translateY: 60 }],
+    // Transform and backgroundColor are now handled by AnimatedLightLeakCircle component
   },
   glowLayer1: {
     backgroundColor: `${colors.primary}1A`, // 10% opacity
@@ -208,6 +267,7 @@ const styles = StyleSheet.create({
     }),
   },
   waterDropContainer: {
+    top: 0,
     ...Platform.select({
       ios: {
         shadowColor: colors.primary,
