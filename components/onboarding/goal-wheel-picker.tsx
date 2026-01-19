@@ -1,7 +1,7 @@
 import { colors } from "@/theme/constants";
 import WheelPicker from "@quidone/react-native-wheel-picker";
 import React, { useMemo } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, useColorScheme, View } from "react-native";
 
 type GoalWheelPickerProps = {
   value: number; // current value in ml
@@ -27,6 +27,8 @@ export function GoalWheelPicker({
   max = 5000,
   step = 50,
 }: GoalWheelPickerProps) {
+  const colorScheme = useColorScheme();
+
   // Generate array of values in library format
   const data = useMemo(() => {
     const result: PickerItem[] = [];
@@ -80,7 +82,21 @@ export function GoalWheelPicker({
       );
     }
 
-    return <Text style={styles.valueText}>{item.label}</Text>;
+    return (
+      <Text
+        style={[
+          styles.valueText,
+          {
+            color:
+              colorScheme === "dark"
+                ? "rgba(255, 255, 255, 0.1)"
+                : "rgba(0, 0, 0, 0.15)",
+          },
+        ]}
+      >
+        {item.label}
+      </Text>
+    );
   };
 
   // Render overlay (selection lines)
@@ -100,7 +116,10 @@ export function GoalWheelPicker({
             height: ITEM_HEIGHT,
             borderTopWidth: 1,
             borderBottomWidth: 1,
-            borderColor: "rgba(255, 255, 255, 0.05)",
+            borderColor:
+              colorScheme === "dark"
+                ? "rgba(255, 255, 255, 0.05)"
+                : "rgba(0, 0, 0, 0.08)",
           }}
         />
       </View>
@@ -122,6 +141,10 @@ export function GoalWheelPicker({
             height: CONTAINER_HEIGHT,
             zIndex: 0,
             alignSelf: "center",
+            backgroundColor:
+              colorScheme === "dark"
+                ? `${colors.primary}1A`
+                : `${colors.primary}08`, // 10% opacity in dark, 3% in light
           },
         ]}
       />
@@ -137,7 +160,15 @@ export function GoalWheelPicker({
         enableScrollByTapOnItem={true}
         renderItem={renderItem}
         renderOverlay={renderOverlay}
-        itemTextStyle={styles.valueText}
+        itemTextStyle={[
+          styles.valueText,
+          {
+            color:
+              colorScheme === "dark"
+                ? "rgba(255, 255, 255, 0.1)"
+                : "rgba(0, 0, 0, 0.15)",
+          },
+        ]}
         overlayItemStyle={styles.overlayItem}
         style={[styles.picker, { zIndex: 1 }]}
       />
@@ -154,19 +185,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   backgroundGlow: {
-    backgroundColor: `${colors.primary}1A`, // 10% opacity
     pointerEvents: "none", // Don't block touches
-    ...Platform.select({
-      ios: {
-        shadowColor: colors.primary,
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.5,
-        shadowRadius: 80,
-      },
-      android: {
-        elevation: 20,
-      },
-    }),
   },
   selectionIndicator: {
     height: CONTAINER_HEIGHT,
@@ -179,19 +198,11 @@ const styles = StyleSheet.create({
   valueText: {
     fontFamily: "Lexend-Medium",
     textAlign: "center",
-    color: "rgba(255, 255, 255, 0.1)",
     fontSize: 20,
   },
   selectedValue: {
     fontFamily: "Lexend-Bold",
     textAlign: "center",
-    ...Platform.select({
-      ios: {
-        textShadowColor: `${colors.primary}99`, // 60% opacity
-        textShadowOffset: { width: 0, height: 0 },
-        textShadowRadius: 20,
-      },
-    }),
   },
   overlayItem: {
     // Style for item in overlay (center)

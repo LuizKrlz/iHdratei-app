@@ -14,7 +14,7 @@ import { useGetTodayRegisterLogs } from "@/hooks/use-get-today-register-logs";
 import { useGoalCompletionNotifications } from "@/hooks/use-goal-completion-notifications";
 import { mlToOz, ozToMl } from "@/utils/formatting";
 import { useRouter } from "expo-router";
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import { Platform, StatusBar, useColorScheme, View } from "react-native";
 
 const quickAddAmountsMl = [250, 350, 500];
@@ -65,10 +65,6 @@ export default function DailyTracker() {
   const isAndroid = Platform.OS === "android";
 
   const router = useRouter();
-
-  useEffect(() => {
-    router.replace("/onboarding");
-  }, []);
 
   return (
     <Container>

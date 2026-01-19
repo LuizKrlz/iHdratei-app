@@ -4,13 +4,17 @@ import { drizzle } from "drizzle-orm/expo-sqlite";
 import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import { useFonts } from "expo-font";
 import * as Notifications from "expo-notifications";
-import { Stack } from "expo-router";
+import { Stack, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { openDatabaseSync, SQLiteProvider } from "expo-sqlite";
 import { Suspense, useEffect, useMemo } from "react";
 import { ActivityIndicator } from "react-native";
 
 import { NotificationInitializer } from "@/components/notification-initializer";
+import {
+  OnboardingProvider,
+  useOnboarding,
+} from "@/contexts/onboarding-context";
 
 import migrations from "@/drizzle/migrations";
 
@@ -80,26 +84,46 @@ export default function RootLayout() {
           options={{ enableChangeListener: true }}
           useSuspense
         >
-          <NotificationInitializer />
-          <Stack
-            initialRouteName="onboarding/index"
-            screenOptions={{
-              headerShown: false,
-              // tabBarActiveTintColor: colors.activeTintColor,
-              // tabBarInactiveTintColor: colors.inactiveTintColor,
-              // tabBarStyle: {
-              //   backgroundColor:
-              //     colorScheme === "dark"
-              //       ? colors.backgroundDark
-              //       : colors.backgroundLight,
-              // },
-            }}
-          >
-            <Stack.Screen name="onboarding/index" />
-            {/* <Stack.Screen name="(tabs)" /> */}
-          </Stack>
+          <OnboardingProvider>
+            <NotificationInitializer />
+            <RootLayoutNav />
+          </OnboardingProvider>
         </SQLiteProvider>
       </QueryClientProvider>
     </Suspense>
+  );
+}
+
+function RootLayoutNav() {
+  const { onboardingComplete, isLoading } = useOnboarding();
+  const segments = useSegments();
+  const router = useRouter();
+
+  useEffect(() => {
+    // Wait for onboarding status to load before making navigation decisions
+    if (isLoading) return;
+
+    const isOnboardingGroup = segments.at(0) === "(onboarding)";
+
+    // If onboarding is not complete and user is not in onboarding group, redirect to onboarding
+    if (!onboardingComplete && !isOnboardingGroup) {
+      router.replace("/(onboarding)");
+    }
+    // If onboarding is complete and user is in onboarding group, redirect to tabs
+    else if (onboardingComplete && isOnboardingGroup) {
+      router.replace("/(tabs)");
+    }
+    // Otherwise, let the user navigate normally
+  }, [onboardingComplete, isLoading, segments, router]);
+
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+      }}
+    >
+      <Stack.Screen name="(onboarding)" />
+      <Stack.Screen name="(tabs)" />
+    </Stack>
   );
 }

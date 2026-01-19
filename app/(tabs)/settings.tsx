@@ -1,11 +1,13 @@
 import { Container } from "@/components/container";
 import { SegmentedControl } from "@/components/segmented-control";
 import { RemindersSection } from "@/components/settings/reminders-section";
+import { useOnboarding } from "@/contexts/onboarding-context";
 import { useGetSettings } from "@/hooks/use-get-settings";
 import { useUpdateSettings } from "@/hooks/use-update-settings";
 import { mlToOz } from "@/utils/formatting";
 import { MaterialIcons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "expo-router";
 import React, { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
@@ -37,6 +39,8 @@ type SettingsFormData = z.infer<typeof settingsSchema>;
 export default function Settings() {
   const { goal: goalMl, unit } = useGetSettings();
   const { updateSettings } = useUpdateSettings();
+  const { resetOnboarding } = useOnboarding();
+  const router = useRouter();
 
   const {
     control,
@@ -77,6 +81,32 @@ export default function Settings() {
       console.error("Error saving settings:", error);
       Alert.alert("Error", "Failed to save settings. Please try again.");
     }
+  };
+
+  const handleResetOnboarding = async () => {
+    Alert.alert(
+      "Reset Onboarding",
+      "This will reset the onboarding flow. You will be redirected to the onboarding screen.",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Reset",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await resetOnboarding();
+              router.replace("/(onboarding)");
+            } catch (error) {
+              console.error("Error resetting onboarding:", error);
+              Alert.alert("Error", "Failed to reset onboarding. Please try again.");
+            }
+          },
+        },
+      ]
+    );
   };
 
   return (
@@ -198,6 +228,20 @@ export default function Settings() {
             <MaterialIcons name="save" size={20} color="#ffffff" />
             <Text className="text-white font-bold">Save Changes</Text>
           </Pressable>
+
+          {/* Dev Mode: Reset Onboarding Button */}
+          {__DEV__ && (
+            <Pressable
+              onPress={handleResetOnboarding}
+              className="w-full bg-red-500/10 dark:bg-red-500/20 border border-red-500/30 text-red-500 font-bold py-3 rounded-xl active:scale-[0.98] flex-row items-center justify-center gap-2"
+            >
+              <MaterialIcons name="refresh" size={18} color="#ef4444" />
+              <Text className="text-red-500 font-semibold text-sm">
+                Reset Onboarding (Dev)
+              </Text>
+            </Pressable>
+          )}
+
           <Text className="text-xs text-slate-400 dark:text-slate-600 font-medium">
             App Version 1.0.0
           </Text>

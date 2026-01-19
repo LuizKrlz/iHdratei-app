@@ -1,5 +1,7 @@
+import { AnimatedLightLeakCircle } from "@/components/onboarding/animated-light-leak-circle";
 import { GoalWheelPicker } from "@/components/onboarding/goal-wheel-picker";
 import { HealthSuggestionCard } from "@/components/onboarding/health-suggestion-card";
+import { ProgressIndicators } from "@/components/onboarding/progress-indicators";
 import { useGetSettings } from "@/hooks/use-get-settings";
 import { useUpdateSettings } from "@/hooks/use-update-settings";
 import { colors } from "@/theme/constants";
@@ -12,8 +14,16 @@ import {
   StatusBar,
   StyleSheet,
   Text,
+  useColorScheme,
   View,
 } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const RECOMMENDED_GOAL = 2700; // ml
@@ -21,9 +31,31 @@ const DEFAULT_GOAL = 2500; // ml
 
 export default function OnboardingGoal() {
   const router = useRouter();
+  const colorScheme = useColorScheme();
   const { goal: currentGoal } = useGetSettings();
   const { updateSettings, isPending } = useUpdateSettings();
   const [goalValue, setGoalValue] = useState(DEFAULT_GOAL);
+
+  // Animation values for title and description
+  const titleOpacity = useSharedValue(0);
+  const titleTranslateY = useSharedValue(20);
+  const descriptionOpacity = useSharedValue(0);
+  const descriptionTranslateY = useSharedValue(20);
+
+  // Animated styles
+  const titleAnimatedStyle = useAnimatedStyle(() => {
+    return {
+      opacity: titleOpacity.value,
+      transform: [{ translateY: titleTranslateY.value }],
+    };
+  });
+
+  const descriptionAnimatedStyle = useAnimatedStyle(() => {
+    return {
+      opacity: descriptionOpacity.value,
+      transform: [{ translateY: descriptionTranslateY.value }],
+    };
+  });
 
   // Carregar valor existente ou usar default
   useEffect(() => {
@@ -31,6 +63,27 @@ export default function OnboardingGoal() {
       setGoalValue(currentGoal);
     }
   }, [currentGoal]);
+
+  // Trigger animations on mount
+  useEffect(() => {
+    const timingConfig = {
+      duration: 600,
+      easing: Easing.out(Easing.ease),
+    };
+
+    // Title appears first after bottom circle finishes (around 1000ms)
+    titleOpacity.value = withDelay(1000, withTiming(1, timingConfig));
+    titleTranslateY.value = withDelay(1000, withTiming(0, timingConfig));
+
+    // Description appears slightly after title
+    descriptionOpacity.value = withDelay(1200, withTiming(1, timingConfig));
+    descriptionTranslateY.value = withDelay(1200, withTiming(0, timingConfig));
+  }, [
+    titleOpacity,
+    titleTranslateY,
+    descriptionOpacity,
+    descriptionTranslateY,
+  ]);
 
   const handleBack = () => {
     router.back();
@@ -50,7 +103,7 @@ export default function OnboardingGoal() {
         goal: goalValue,
         unit: "ml",
       });
-      router.push("/onboarding/reminders");
+      router.push("/(onboarding)/reminders");
     } catch (error) {
       console.error("Error saving goal:", error);
     }
@@ -62,26 +115,54 @@ export default function OnboardingGoal() {
         goal: DEFAULT_GOAL,
         unit: "ml",
       });
-      router.push("/onboarding/reminders");
+      router.push("/(onboarding)/reminders");
     } catch (error) {
       console.error("Error saving default goal:", error);
     }
   };
 
+  const isAndroid = Platform.OS === "android";
+
   return (
     <View className="flex-1 bg-background-light dark:bg-deep-blue">
-      <StatusBar barStyle="light-content" />
-      <View className="relative flex-1 w-full flex-col overflow-hidden bg-deep-blue">
+      <StatusBar
+        barStyle={
+          isAndroid
+            ? colorScheme === "dark"
+              ? "light-content"
+              : "dark-content"
+            : "default"
+        }
+      />
+      <View
+        className={`relative flex-1 w-full flex-col overflow-hidden ${
+          colorScheme === "dark" ? "bg-deep-blue" : "bg-background-light"
+        }`}
+      >
         <SafeAreaView edges={["top"]} />
         {/* Light Leak Effects - Top Left */}
         <View className="absolute top-0 left-0 w-96 h-96" pointerEvents="none">
-          <View
-            className="absolute top-0 left-0 w-full h-full rounded-full"
-            style={styles.lightLeakTopLeft1}
+          <AnimatedLightLeakCircle
+            size="w-full h-full"
+            finalTranslateX={-100}
+            finalTranslateY={-100}
+            backgroundColor={
+              colorScheme === "dark"
+                ? `${colors.primary}26`
+                : `${colors.primary}0D`
+            }
+            delay={0}
           />
-          <View
-            className="absolute top-0 left-0 w-3/4 h-3/4 rounded-full"
-            style={styles.lightLeakTopLeft2}
+          <AnimatedLightLeakCircle
+            size="w-3/4 h-3/4"
+            finalTranslateX={-75}
+            finalTranslateY={-75}
+            backgroundColor={
+              colorScheme === "dark"
+                ? `${colors.primary}1F`
+                : `${colors.primary}0A`
+            }
+            delay={100}
           />
         </View>
 
@@ -90,9 +171,17 @@ export default function OnboardingGoal() {
           className="absolute bottom-0 right-0 w-80 h-80"
           pointerEvents="none"
         >
-          <View
-            className="absolute bottom-0 right-0 w-full h-full rounded-full"
-            style={styles.lightLeakBottomRight1}
+          <AnimatedLightLeakCircle
+            size="w-full h-full"
+            finalTranslateX={80}
+            finalTranslateY={80}
+            backgroundColor={
+              colorScheme === "dark"
+                ? `${colors.primary}1A`
+                : `${colors.primary}0A`
+            }
+            delay={850}
+            position="bottom-right"
           />
         </View>
 
@@ -106,43 +195,46 @@ export default function OnboardingGoal() {
               <MaterialIcons
                 name="arrow-back-ios"
                 size={28}
-                color="rgba(255, 255, 255, 0.8)"
+                color={
+                  colorScheme === "dark"
+                    ? "rgba(255, 255, 255, 0.8)"
+                    : "rgba(0, 0, 0, 0.6)"
+                }
               />
             </Pressable>
             <Text
-              className="text-white/40 text-sm font-medium tracking-wide"
+              className="text-slate-600 dark:text-white/40 text-sm font-medium tracking-wide"
               style={{ fontFamily: "Lexend-Medium" }}
             >
-              Step 2 of 4
+              Step 2 of 3
             </Text>
             <View className="size-12" />
           </View>
 
           {/* Progress Indicators */}
-          <View className="flex w-full flex-row items-center justify-center gap-2 py-4">
-            <View className="h-1.5 w-1.5 rounded-full bg-white/20" />
-            <View className="h-1.5 w-8 rounded-full" style={styles.activeDot} />
-            <View className="h-1.5 w-1.5 rounded-full bg-white/20" />
-            <View className="h-1.5 w-1.5 rounded-full bg-white/20" />
-          </View>
+          <ProgressIndicators currentStep={2} totalSteps={3} />
         </View>
 
         {/* Content Section */}
         <View className="flex-1 flex flex-col px-8 relative z-10">
           {/* Title and Description */}
           <View className="pt-6 pb-4">
-            <Text
-              className="text-white tracking-tight text-[32px] font-bold leading-tight text-center"
-              style={styles.title}
-            >
-              What is your daily goal?
-            </Text>
-            <Text
-              className="text-white/50 text-center mt-3 text-base leading-relaxed"
-              style={{ fontFamily: "Lexend-Regular" }}
-            >
-              Personalize your journey. You can change this anytime.
-            </Text>
+            <Animated.View style={titleAnimatedStyle}>
+              <Text
+                className="text-slate-900 dark:text-white tracking-tight text-[32px] font-bold leading-tight text-center"
+                style={styles.title}
+              >
+                What is your daily goal?
+              </Text>
+            </Animated.View>
+            <Animated.View style={descriptionAnimatedStyle}>
+              <Text
+                className="text-slate-600 dark:text-white/50 text-center mt-3 text-base leading-relaxed"
+                style={{ fontFamily: "Lexend-Regular" }}
+              >
+                Personalize your journey. You can change this anytime.
+              </Text>
+            </Animated.View>
           </View>
 
           {/* Wheel Picker - Main View */}
@@ -192,7 +284,7 @@ export default function OnboardingGoal() {
             className="w-full py-2"
           >
             <Text
-              className="text-white/40 font-medium text-sm tracking-wide text-center"
+              className="text-slate-600 dark:text-white/40 font-medium text-sm tracking-wide text-center"
               style={{ fontFamily: "Lexend-Medium" }}
             >
               I&apos;ll decide later
@@ -201,7 +293,7 @@ export default function OnboardingGoal() {
 
           {/* Bottom Divider */}
           <View className="flex justify-center pt-2">
-            <View className="h-1.5 w-32 rounded-full bg-white/20" />
+            <View className="h-1.5 w-32 rounded-full bg-slate-300 dark:bg-white/20" />
           </View>
         </View>
       </View>
@@ -211,16 +303,13 @@ export default function OnboardingGoal() {
 
 const styles = StyleSheet.create({
   lightLeakTopLeft1: {
-    backgroundColor: `${colors.primary}26`, // 15% opacity
-    transform: [{ translateX: -100 }, { translateY: -100 }],
+    // Transform and backgroundColor are now handled by AnimatedLightLeakCircle component
   },
   lightLeakTopLeft2: {
-    backgroundColor: `${colors.primary}1F`, // 12% opacity
-    transform: [{ translateX: -75 }, { translateY: -75 }],
+    // Transform and backgroundColor are now handled by AnimatedLightLeakCircle component
   },
   lightLeakBottomRight1: {
-    backgroundColor: `${colors.primary}1A`, // 10% opacity
-    transform: [{ translateX: 80 }, { translateY: 80 }],
+    // Transform and backgroundColor are now handled by AnimatedLightLeakCircle component
   },
   backgroundGlow: {
     backgroundColor: `${colors.primary}1A`, // 10% opacity
@@ -243,20 +332,6 @@ const styles = StyleSheet.create({
         textShadowColor: `${colors.primary}66`, // 40% opacity
         textShadowOffset: { width: 0, height: 0 },
         textShadowRadius: 10,
-      },
-    }),
-  },
-  activeDot: {
-    backgroundColor: colors.primary,
-    ...Platform.select({
-      ios: {
-        shadowColor: colors.primary,
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.8,
-        shadowRadius: 10,
-      },
-      android: {
-        elevation: 6,
       },
     }),
   },

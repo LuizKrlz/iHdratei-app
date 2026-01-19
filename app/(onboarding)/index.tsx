@@ -1,6 +1,7 @@
+import { AnimatedIconWithCircles } from "@/components/onboarding/animated-icon-with-circles";
 import { AnimatedLightLeakCircle } from "@/components/onboarding/animated-light-leak-circle";
+import { ProgressIndicators } from "@/components/onboarding/progress-indicators";
 import { colors } from "@/theme/constants";
-import { MaterialIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
 import {
@@ -9,6 +10,7 @@ import {
   StatusBar,
   StyleSheet,
   Text,
+  useColorScheme,
   View,
 } from "react-native";
 import Animated, {
@@ -22,6 +24,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Onboarding() {
   const router = useRouter();
+  const colorScheme = useColorScheme();
 
   // Animation values for title and description
   const titleOpacity = useSharedValue(0);
@@ -58,16 +61,35 @@ export default function Onboarding() {
     // Description appears slightly after title
     descriptionOpacity.value = withDelay(1200, withTiming(1, timingConfig));
     descriptionTranslateY.value = withDelay(1200, withTiming(0, timingConfig));
-  }, [titleOpacity, titleTranslateY, descriptionOpacity, descriptionTranslateY]);
+  }, [
+    titleOpacity,
+    titleTranslateY,
+    descriptionOpacity,
+    descriptionTranslateY,
+  ]);
 
   const handleGetStarted = () => {
-    router.push("/onboarding/goal");
+    router.push("/(onboarding)/goal");
   };
+
+  const isAndroid = Platform.OS === "android";
 
   return (
     <View className="flex-1 bg-background-light dark:bg-deep-blue">
-      <StatusBar barStyle="light-content" />
-      <View className="relative flex-1 w-full flex-col overflow-hidden bg-deep-blue">
+      <StatusBar
+        barStyle={
+          isAndroid
+            ? colorScheme === "dark"
+              ? "light-content"
+              : "dark-content"
+            : "default"
+        }
+      />
+      <View
+        className={`relative flex-1 w-full flex-col overflow-hidden ${
+          colorScheme === "dark" ? "bg-deep-blue" : "bg-background-light"
+        }`}
+      >
         {/* Light Leak Effects - Top Left */}
         <View className="absolute top-0 left-0 w-96 h-96" pointerEvents="none">
           <AnimatedLightLeakCircle
@@ -119,54 +141,22 @@ export default function Onboarding() {
         {/* Main Content */}
         <View className="flex-1 flex flex-col justify-center relative z-10 px-6">
           {/* Water Drop Icon Section */}
-          <View
-            className="relative w-full flex items-center justify-center mb-10"
-            style={{ height: 300 }}
-          >
-            {/* Background Glow Layers */}
-            <View
-              className="absolute w-72 h-72 rounded-full"
-              style={styles.glowLayer1}
-            />
-            <View
-              className="absolute w-48 h-48 rounded-full"
-              style={styles.glowLayer2}
-            />
-
-            {/* Water Drop Container */}
-            <View
-              className="relative z-10 flex items-center justify-center w-52 h-52 rounded-full border"
-              style={[
-                styles.waterDropContainer,
-                {
-                  borderColor: `${colors.primary}4D`, // 30% opacity
-                  backgroundColor: `${colors.primary}1A`, // 10% opacity
-                },
-              ]}
-            >
-              <MaterialIcons
-                name="water-drop"
-                size={130}
-                color={colors.primary}
-                style={styles.waterDropIcon}
-              />
-            </View>
-
-            {/* Decorative Dots */}
-            <View
-              className="absolute bottom-12 right-12 w-3 h-3 rounded-full"
-              style={styles.decorativeDot1}
-            />
-            <View
-              className="absolute top-16 left-16 w-1.5 h-1.5 rounded-full"
-              style={styles.decorativeDot2}
-            />
-          </View>
+          <AnimatedIconWithCircles
+            icon={{
+              name: "water-drop",
+              size: 130,
+              color: colors.primary,
+            }}
+            containerHeight={300}
+            iconSize={130}
+            mainContainerSize={208}
+            showDecorativeDots={true}
+          />
 
           {/* Welcome Text */}
           <Animated.View className="px-8 mt-10" style={titleAnimatedStyle}>
             <Text
-              className="text-white tracking-tight text-[36px] font-bold leading-tight text-center"
+              className="text-slate-900 dark:text-white tracking-tight text-[36px] font-bold leading-tight text-center"
               style={styles.neonText}
             >
               Welcome to iHdratei
@@ -174,11 +164,13 @@ export default function Onboarding() {
           </Animated.View>
 
           {/* Description Text */}
-          <Animated.View className="px-10 mt-5" style={descriptionAnimatedStyle}>
+          <Animated.View
+            className="px-10 mt-5"
+            style={descriptionAnimatedStyle}
+          >
             <Text
-              className="text-lg leading-relaxed text-center"
+              className="text-lg leading-relaxed text-center text-slate-600 dark:text-primary/70"
               style={{
-                color: `${colors.primary}B3`, // 70% opacity
                 fontFamily: "Lexend-Light",
               }}
             >
@@ -191,14 +183,7 @@ export default function Onboarding() {
         {/* Bottom Section */}
         <View className="relative z-10 px-8 pb-10 flex flex-col items-center">
           {/* Progress Indicators */}
-          <View className="flex w-full flex-row items-center justify-center gap-3 py-10">
-            <View
-              className="h-1.5 w-10 rounded-full"
-              style={styles.activeDot}
-            />
-            <View className="h-1.5 w-1.5 rounded-full bg-white/20" />
-            <View className="h-1.5 w-1.5 rounded-full bg-white/20" />
-          </View>
+          <ProgressIndicators currentStep={1} totalSteps={3} />
 
           {/* Get Started Button */}
           <Pressable
@@ -238,91 +223,6 @@ const styles = StyleSheet.create({
   lightLeakBottomRight2: {
     // Transform and backgroundColor are now handled by AnimatedLightLeakCircle component
   },
-  glowLayer1: {
-    backgroundColor: `${colors.primary}1A`, // 10% opacity
-    ...Platform.select({
-      ios: {
-        shadowColor: colors.primary,
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.6,
-        shadowRadius: 60,
-      },
-      android: {
-        elevation: 20,
-      },
-    }),
-  },
-  glowLayer2: {
-    backgroundColor: `${colors.primary}33`, // 20% opacity
-    ...Platform.select({
-      ios: {
-        shadowColor: colors.primary,
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.4,
-        shadowRadius: 40,
-      },
-      android: {
-        elevation: 15,
-      },
-    }),
-  },
-  waterDropContainer: {
-    top: 0,
-    ...Platform.select({
-      ios: {
-        shadowColor: colors.primary,
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.1,
-        shadowRadius: 30,
-      },
-      android: {
-        elevation: 10,
-      },
-    }),
-  },
-  waterDropIcon: {
-    ...Platform.select({
-      ios: {
-        shadowColor: colors.primary,
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.4,
-        shadowRadius: 8,
-      },
-      android: {
-        elevation: 5,
-      },
-    }),
-  },
-  decorativeDot1: {
-    backgroundColor: colors.primary,
-    ...Platform.select({
-      ios: {
-        shadowColor: colors.primary,
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.8,
-        shadowRadius: 15,
-      },
-      android: {
-        elevation: 8,
-      },
-    }),
-    opacity: 0.6,
-  },
-  decorativeDot2: {
-    backgroundColor: colors.primary,
-    ...Platform.select({
-      ios: {
-        shadowColor: colors.primary,
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.6,
-        shadowRadius: 10,
-      },
-      android: {
-        elevation: 5,
-      },
-    }),
-    opacity: 0.4,
-  },
   neonText: {
     fontFamily: "Lexend-Bold",
     ...Platform.select({
@@ -332,20 +232,6 @@ const styles = StyleSheet.create({
         textShadowRadius: 10,
       },
       // Android doesn't support text shadow well, so we'll rely on color
-    }),
-  },
-  activeDot: {
-    backgroundColor: colors.primary,
-    ...Platform.select({
-      ios: {
-        shadowColor: colors.primary,
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.8,
-        shadowRadius: 12,
-      },
-      android: {
-        elevation: 6,
-      },
     }),
   },
   getStartedButton: {

@@ -8,6 +8,7 @@ const STORAGE_KEYS = {
   WAKE_UP_TIME: "@water_tracker:wake_up_time",
   BEDTIME: "@water_tracker:bedtime",
   INTAKE_HISTORY: "@water_tracker:intake_history",
+  ONBOARDING_COMPLETE: "@water_tracker:onboarding_complete",
 } as const;
 
 export const storage = {
@@ -84,6 +85,19 @@ export const storage = {
     await AsyncStorage.setItem(
       STORAGE_KEYS.INTAKE_HISTORY,
       JSON.stringify(history)
+    );
+  },
+
+  // Onboarding
+  async getOnboardingComplete(): Promise<boolean> {
+    const value = await AsyncStorage.getItem(STORAGE_KEYS.ONBOARDING_COMPLETE);
+    return value === "true";
+  },
+
+  async setOnboardingComplete(complete: boolean): Promise<void> {
+    await AsyncStorage.setItem(
+      STORAGE_KEYS.ONBOARDING_COMPLETE,
+      complete.toString()
     );
   },
 };

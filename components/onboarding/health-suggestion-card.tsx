@@ -1,6 +1,13 @@
 import { colors } from "@/theme/constants";
 import { MaterialIcons } from "@expo/vector-icons";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  useColorScheme,
+  View,
+} from "react-native";
 
 type HealthSuggestionCardProps = {
   recommendedValue: number; // em ml
@@ -11,18 +18,17 @@ export function HealthSuggestionCard({
   recommendedValue,
   onApply,
 }: HealthSuggestionCardProps) {
+  const colorScheme = useColorScheme();
+
   return (
     <Pressable
       onPress={onApply}
-      className="mt-12 p-5 rounded-2xl flex items-center gap-5 flex-row"
-      style={[
-        {
-          backgroundColor: colors.surfaceBlue,
-          borderWidth: 1,
-          borderColor: "rgba(255, 255, 255, 0.1)",
-        },
-        styles.card,
-      ]}
+      className={`mt-12 p-5 rounded-2xl flex items-center gap-5 flex-row border ${
+        colorScheme === "dark"
+          ? "bg-surface-blue border-white/10"
+          : "bg-surface-light border-slate-200"
+      }`}
+      style={styles.card}
     >
       {/* Icon */}
       <View
@@ -40,13 +46,13 @@ export function HealthSuggestionCard({
       {/* Content */}
       <View className="flex-1">
         <Text
-          className="text-white/40 text-[10px] uppercase tracking-[0.15em] font-bold mb-1"
+          className="text-slate-500 dark:text-white/40 text-[10px] uppercase tracking-[0.15em] font-bold mb-1"
           style={{ fontFamily: "Lexend-Bold" }}
         >
           Health Suggestion
         </Text>
         <Text
-          className="text-white text-lg font-semibold"
+          className="text-slate-900 dark:text-white text-lg font-semibold"
           style={{ fontFamily: "Lexend-SemiBold" }}
         >
           {recommendedValue.toLocaleString("en-US")} ml per day
@@ -54,8 +60,16 @@ export function HealthSuggestionCard({
       </View>
 
       {/* Chevron */}
-      <View className="text-white/20">
-        <MaterialIcons name="chevron-right" size={24} color="rgba(255, 255, 255, 0.2)" />
+      <View>
+        <MaterialIcons
+          name="chevron-right"
+          size={24}
+          color={
+            colorScheme === "dark"
+              ? "rgba(255, 255, 255, 0.2)"
+              : "rgba(0, 0, 0, 0.3)"
+          }
+        />
       </View>
     </Pressable>
   );
