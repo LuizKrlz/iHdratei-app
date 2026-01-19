@@ -1,7 +1,11 @@
 import { TimePicker } from "@/components/time-picker";
 import { ToggleSwitch } from "@/components/toggle-switch";
+import { useI18n } from "@/contexts/i18n-context";
 import { useReminderSettings } from "@/hooks/use-reminder-settings";
-import { requestNotificationPermission } from "@/utils/notifications";
+import {
+  requestNotificationPermission,
+  setChannelNotification,
+} from "@/utils/notifications";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
@@ -9,6 +13,7 @@ import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
 export const RemindersSection: React.FC = () => {
   const { enabled, frequency, wakeUpTime, bedTime, isLoading, saveSettings } =
     useReminderSettings();
+  const { t } = useI18n();
 
   const [localEnabled, setLocalEnabled] = useState(enabled);
   const [localFrequency, setLocalFrequency] = useState(frequency);
@@ -26,33 +31,37 @@ export const RemindersSection: React.FC = () => {
   }, [enabled, frequency, wakeUpTime, bedTime, isLoading]);
 
   const handleFrequencyPress = () => {
-    Alert.alert("Frequency", "Select reminder frequency", [
-      {
-        text: "Every 15 minutes",
-        onPress: () => handleFrequencyChange(15),
-      },
-      {
-        text: "Every 30 minutes",
-        onPress: () => handleFrequencyChange(30),
-      },
-      {
-        text: "Every 45 minutes",
-        onPress: () => handleFrequencyChange(45),
-      },
-      {
-        text: "Every 1 hour",
-        onPress: () => handleFrequencyChange(60),
-      },
-      { text: "Cancel", style: "cancel" },
-    ]);
+    Alert.alert(
+      t("settings.reminders.frequency"),
+      t("settings.reminders.selectFrequency"),
+      [
+        {
+          text: t("settings.reminders.every15Minutes"),
+          onPress: () => handleFrequencyChange(15),
+        },
+        {
+          text: t("settings.reminders.every30Minutes"),
+          onPress: () => handleFrequencyChange(30),
+        },
+        {
+          text: t("settings.reminders.every45Minutes"),
+          onPress: () => handleFrequencyChange(45),
+        },
+        {
+          text: t("settings.reminders.every1Hour"),
+          onPress: () => handleFrequencyChange(60),
+        },
+        { text: t("common.cancel"), style: "cancel" },
+      ]
+    );
   };
 
   const formatFrequency = (minutes: number): string => {
     if (minutes < 60) {
-      return `${minutes} min`;
+      return `${minutes} ${t("settings.reminders.min")}`;
     }
     const hours = minutes / 60;
-    return `${hours} hour${hours !== 1 ? "s" : ""}`;
+    return `${hours} ${hours !== 1 ? t("settings.reminders.hours") : t("settings.reminders.hour")}`;
   };
 
   const handleToggle = async (newValue: boolean) => {
@@ -62,12 +71,14 @@ export const RemindersSection: React.FC = () => {
       const hasPermission = await requestNotificationPermission();
       if (!hasPermission) {
         Alert.alert(
-          "Permission Required",
-          "Please enable notifications in your device settings to receive reminders.",
-          [{ text: "OK" }]
+          t("notifications.permissionRequired"),
+          t("notifications.enableNotificationsMessage"),
+          [{ text: t("common.ok") }]
         );
         setLocalEnabled(false);
         return;
+      } else {
+        await setChannelNotification();
       }
     }
 
@@ -86,8 +97,8 @@ export const RemindersSection: React.FC = () => {
     } catch (error) {
       console.error("Error saving reminder settings:", error);
       Alert.alert(
-        "Error",
-        "Failed to save reminder settings. Please try again."
+        t("settings.error"),
+        t("notifications.failedToSaveReminders")
       );
     } finally {
       setIsSaving(false);
@@ -132,7 +143,7 @@ export const RemindersSection: React.FC = () => {
     <View className="pt-4">
       <View className="flex-row items-center justify-between mb-3 px-1">
         <Text className="text-slate-900 dark:text-white text-lg font-bold tracking-tight">
-          Reminders
+          {t("settings.reminders.title")}
         </Text>
         <MaterialIcons name="notifications-active" size={24} color="#2badee" />
       </View>
@@ -141,10 +152,10 @@ export const RemindersSection: React.FC = () => {
         <View className="p-4 flex-row items-center justify-between">
           <View className="flex-col">
             <Text className="text-slate-900 dark:text-white font-medium">
-              Enable Reminders
+              {t("settings.reminders.enableReminders")}
             </Text>
             <Text className="text-xs text-slate-500 dark:text-slate-400">
-              Get notified to drink water
+              {t("settings.reminders.getNotified")}
             </Text>
           </View>
           <ToggleSwitch
@@ -161,11 +172,11 @@ export const RemindersSection: React.FC = () => {
           disabled={isSaving}
         >
           <Text className="text-slate-700 dark:text-slate-200 font-medium">
-            Frequency
+            {t("settings.reminders.frequency")}
           </Text>
           <View className="flex-row items-center gap-2">
             <Text className="text-primary font-medium">
-              Every {formatFrequency(localFrequency)}
+              {t("settings.reminders.every")} {formatFrequency(localFrequency)}
             </Text>
             <MaterialIcons name="chevron-right" size={20} color="#94a3b8" />
           </View>
@@ -174,7 +185,7 @@ export const RemindersSection: React.FC = () => {
         {/* Wake up time */}
         <View className="w-full p-4 flex-row items-center justify-between">
           <Text className="text-slate-700 dark:text-slate-200 font-medium">
-            Wake up time
+            {t("settings.reminders.wakeUpTime")}
           </Text>
           <TimePicker
             value={localWakeUpTime}
@@ -185,7 +196,7 @@ export const RemindersSection: React.FC = () => {
         {/* Bedtime */}
         <View className="w-full p-4 flex-row items-center justify-between">
           <Text className="text-slate-700 dark:text-slate-200 font-medium">
-            Bedtime
+            {t("settings.reminders.bedtime")}
           </Text>
           <TimePicker
             value={localBedTime}

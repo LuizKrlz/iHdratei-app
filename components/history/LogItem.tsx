@@ -1,6 +1,8 @@
 import { MaterialIcons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
-import { formatDate, formatDateKey, formatNumber, getDaysAgo } from "@/utils/formatting";
+import { useI18n } from "@/contexts/i18n-context";
+import { formatDateKey, formatNumber, getDaysAgo } from "@/utils/formatting";
+import { formatDateLocalized } from "@/utils/i18n-formatting";
 
 interface LogItemData {
   date: Date;
@@ -19,12 +21,13 @@ interface LogItemProps {
 }
 
 export function LogItem({ log, todayKey, unit, getProgressColor, onPress }: LogItemProps) {
+  const { t } = useI18n();
   const isToday = log.key === todayKey;
   const dateLabel = isToday
-    ? "Today"
+    ? t("history.today")
     : log.key === formatDateKey(getDaysAgo(1))
-      ? "Yesterday"
-      : formatDate(log.date);
+      ? t("history.yesterday")
+      : formatDateLocalized(log.date);
 
   const content = (
     <View className="flex-row items-center justify-between p-4 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/5">
@@ -45,7 +48,7 @@ export function LogItem({ log, todayKey, unit, getProgressColor, onPress }: LogI
             {dateLabel}
           </Text>
           <Text className="text-gray-500 dark:text-gray-400 text-xs">
-            {log.records} record{log.records !== 1 ? "s" : ""}
+            {log.records} {log.records !== 1 ? t("history.records") : t("history.record")}
           </Text>
         </View>
       </View>

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import * as Notifications from "expo-notifications";
 
 export async function requestNotificationPermission(): Promise<boolean> {
@@ -103,21 +104,55 @@ export async function scheduleReminderNotifications(
     }
 
     const identifier = `reminder-${dateKey}:${hour.toString().padStart(2, "0")}`;
-    
+
     await Notifications.scheduleNotificationAsync({
       identifier,
       content: {
-        title: "💧 Time to hydrate!",
-        body: "Don't forget to drink water and log it in the app",
+        title: t("notifications.title"),
+        body: t("notifications.body"),
+        sound: "water_sound.wav",
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: notificationDate,
       },
     });
-    
+
     identifiers.push(identifier);
   }
 
   return identifiers;
+}
+
+export async function setChannelNotification() {
+  // Check if notification channel "general" exists (Android only, no-op on iOS)
+  const existingChannel =
+    await Notifications.getNotificationChannelAsync("general");
+
+  if (existingChannel) return;
+
+  await Notifications.setNotificationChannelAsync("general", {
+    name: "General Notifications",
+    importance: Notifications.AndroidImportance.MAX,
+    vibrationPattern: [0, 250, 250, 250],
+    sound: "water_sound.wav",
+  });
+}
+
+/**
+ * Sends a test notification immediately (for dev testing)
+ * Uses the same content, sound, and icon as scheduled notifications
+ */
+export async function sendTestNotification(): Promise<void> {
+  await Notifications.scheduleNotificationAsync({
+    identifier: `test-${Date.now()}`,
+    content: {
+      title: t("notifications.title"),
+      body: t("notifications.body"),
+    },
+    trigger: {
+      channelId: "general",
+    },
+    // null trigger means immediate notification
+  });
 }

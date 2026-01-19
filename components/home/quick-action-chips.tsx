@@ -1,3 +1,4 @@
+import { useI18n } from "@/contexts/i18n-context";
 import {
   Pressable,
   StyleSheet,
@@ -23,6 +24,7 @@ export function QuickActionChips({
   unit,
 }: TQuickActionChipsProps) {
   const colorScheme = useColorScheme();
+  const { t } = useI18n();
   const isDark = colorScheme === "dark";
   // Assuming options are [250, 350, 500] for ml or equivalent for oz
   const [smallAmount, , largeAmount] = options;
@@ -34,6 +36,7 @@ export function QuickActionChips({
         <Pressable
           onPress={() => onAdd(smallAmount)}
           className="flex flex-col items-center gap-3 group active:scale-95"
+          style={{ minWidth: 60 }}
         >
           <View
             className={`size-16 rounded-full flex items-center justify-center border ${
@@ -57,11 +60,14 @@ export function QuickActionChips({
             </Text>
           </View>
           <Text
-            className={`text-sm uppercase tracking-widest ${
+            className={`text-xs uppercase tracking-wide ${
               isDark ? "text-white/50" : "text-slate-400"
             }`}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
           >
-            Small
+            {t("home.small")}
           </Text>
         </Pressable>
 
@@ -75,6 +81,7 @@ export function QuickActionChips({
         <Pressable
           onPress={() => onAdd(largeAmount)}
           className="flex flex-col items-center gap-3 group active:scale-95"
+          style={{ minWidth: 60 }}
         >
           <View
             className={`size-16 rounded-full flex items-center justify-center border ${
@@ -98,11 +105,14 @@ export function QuickActionChips({
             </Text>
           </View>
           <Text
-            className={`text-sm uppercase tracking-widest ${
+            className={`text-xs uppercase tracking-wide ${
               isDark ? "text-white/50" : "text-slate-400"
             }`}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
           >
-            Large
+            {t("home.large")}
           </Text>
         </Pressable>
       </View>
@@ -111,8 +121,7 @@ export function QuickActionChips({
           isDark ? "text-white/50" : "text-slate-400"
         }`}
       >
-        Tap plus for {options[1] || 350}
-        {unit} default
+        {t("home.tapPlusFor")} {options[1] || 350} {unit} {t("home.default")}
       </Text>
     </View>
   );

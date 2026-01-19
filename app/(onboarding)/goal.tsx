@@ -5,6 +5,7 @@ import { ProgressIndicators } from "@/components/onboarding/progress-indicators"
 import { useGetSettings } from "@/hooks/use-get-settings";
 import { useUpdateSettings } from "@/hooks/use-update-settings";
 import { colors } from "@/theme/constants";
+import { useI18n } from "@/contexts/i18n-context";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -34,6 +35,7 @@ export default function OnboardingGoal() {
   const colorScheme = useColorScheme();
   const { goal: currentGoal } = useGetSettings();
   const { updateSettings, isPending } = useUpdateSettings();
+  const { t } = useI18n();
   const [goalValue, setGoalValue] = useState(DEFAULT_GOAL);
 
   // Animation values for title and description
@@ -206,7 +208,7 @@ export default function OnboardingGoal() {
               className="text-slate-600 dark:text-white/40 text-sm font-medium tracking-wide"
               style={{ fontFamily: "Lexend-Medium" }}
             >
-              Step 2 of 3
+              {t("onboarding.goal.step")}
             </Text>
             <View className="size-12" />
           </View>
@@ -224,7 +226,7 @@ export default function OnboardingGoal() {
                 className="text-slate-900 dark:text-white tracking-tight text-[32px] font-bold leading-tight text-center"
                 style={styles.title}
               >
-                What is your daily goal?
+                {t("onboarding.goal.title")}
               </Text>
             </Animated.View>
             <Animated.View style={descriptionAnimatedStyle}>
@@ -232,7 +234,7 @@ export default function OnboardingGoal() {
                 className="text-slate-600 dark:text-white/50 text-center mt-3 text-base leading-relaxed"
                 style={{ fontFamily: "Lexend-Regular" }}
               >
-                Personalize your journey. You can change this anytime.
+                {t("onboarding.goal.description")}
               </Text>
             </Animated.View>
           </View>
@@ -268,7 +270,7 @@ export default function OnboardingGoal() {
               className="text-deep-blue font-bold text-lg"
               style={{ fontFamily: "Lexend-Bold" }}
             >
-              Continue
+              {t("onboarding.goal.continue")}
             </Text>
             <MaterialIcons
               name="arrow-forward"
@@ -287,7 +289,7 @@ export default function OnboardingGoal() {
               className="text-slate-600 dark:text-white/40 font-medium text-sm tracking-wide text-center"
               style={{ fontFamily: "Lexend-Medium" }}
             >
-              I&apos;ll decide later
+              {t("onboarding.goal.decideLater")}
             </Text>
           </Pressable>
 

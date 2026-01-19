@@ -1,7 +1,9 @@
 import { Text, useColorScheme, View } from "react-native";
+import { useI18n } from "@/contexts/i18n-context";
 
 export function HomeHeader() {
   const colorScheme = useColorScheme();
+  const { t } = useI18n();
   const isDark = colorScheme === "dark";
 
   return (
@@ -24,7 +26,7 @@ export function HomeHeader() {
           isDark ? "text-white/40" : "text-slate-500"
         }`}
       >
-        Daily Goal
+        {t("home.dailyGoal")}
       </Text>
     </View>
   );

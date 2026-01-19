@@ -1,0 +1,161 @@
+{
+  "onboarding": {
+    "welcome": {
+      "title": "Welcome to iHdratei",
+      "description": "Step into a world of vibrant health. Your journey to perfect hydration starts here.",
+      "getStarted": "Get Started"
+    },
+    "goal": {
+      "title": "What is your daily goal?",
+      "description": "Personalize your journey. You can change this anytime.",
+      "step": "Step 2 of 3",
+      "continue": "Continue",
+      "decideLater": "I'll decide later",
+      "healthSuggestion": "Health Suggestion",
+      "mlPerDay": "ml per day"
+    },
+    "reminders": {
+      "title": "Don't forget to drink!",
+      "description": "Enable smart reminders to stay hydrated. We'll nudge you only when your body needs water most.",
+      "smartReminders": "Smart Reminders",
+      "basedOnActivity": "Based on your activity",
+      "enableNotifications": "Enable notifications",
+      "personalizeLater": "You can personalize your reminder schedule later in settings."
+    }
+  },
+  "home": {
+    "dailyGoal": "Daily Goal",
+    "goal": "Goal",
+    "addWaterIntake": "Add Water Intake",
+    "amountIn": "Amount in",
+    "cancel": "Cancel",
+    "add": "Add",
+    "amountMustBeAtLeast": "Amount must be at least 1",
+    "small": "Small",
+    "large": "Large",
+    "tapPlusFor": "Tap plus for",
+    "default": "default"
+  },
+  "navigation": {
+    "home": "Home",
+    "history": "History",
+    "settings": "Settings"
+  },
+  "settings": {
+    "title": "Settings",
+    "dailyGoal": {
+      "title": "Daily Goal",
+      "targetAmount": "Target amount",
+      "recommendedDailyIntake": "Recommended daily intake:"
+    },
+    "units": {
+      "title": "Units",
+      "milliliters": "Milliliters (ml)",
+      "ounces": "Ounces (oz)"
+    },
+    "reminders": {
+      "title": "Reminders",
+      "enableReminders": "Enable Reminders",
+      "getNotified": "Get notified to drink water",
+      "frequency": "Frequency",
+      "every": "Every",
+      "min": "min",
+      "hour": "hour",
+      "hours": "hours",
+      "wakeUpTime": "Wake up time",
+      "bedtime": "Bedtime",
+      "selectFrequency": "Select reminder frequency",
+      "every15Minutes": "Every 15 minutes",
+      "every30Minutes": "Every 30 minutes",
+      "every45Minutes": "Every 45 minutes",
+      "every1Hour": "Every 1 hour"
+    },
+    "saveChanges": "Save Changes",
+    "resetOnboarding": "Reset Onboarding (Dev)",
+    "appVersion": "App Version 1.0.0",
+    "success": "Success",
+    "settingsSaved": "Settings saved successfully!",
+    "error": "Error",
+    "failedToSave": "Failed to save settings. Please try again.",
+    "resetOnboardingTitle": "Reset Onboarding",
+    "resetOnboardingMessage": "This will reset the onboarding flow. You will be redirected to the onboarding screen.",
+    "reset": "Reset",
+    "goalRequired": "Goal is required",
+    "goalBetween": "Goal must be between 1 and 10000"
+  },
+  "history": {
+    "title": "History",
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "todayHydration": "Today's Hydration",
+    "goal": "Goal",
+    "ofGoal": "of goal",
+    "todayIntake": "Today's Intake",
+    "goalProgress": "Goal Progress",
+    "weeklyHydration": "Weekly Hydration",
+    "vsLastWeek": "vs. last week",
+    "goalLabel": "GOAL",
+    "dailyAverage": "Daily Average",
+    "bestDay": "Best Day",
+    "monthHydration": "Hydration",
+    "averagePerDay": "Average:",
+    "perDay": "per day",
+    "detailedLogs": "Detailed Logs",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "record": "record",
+    "records": "records",
+    "totalIntake": "Total Intake",
+    "allEntries": "All Entries",
+    "noEntries": "No entries for this day",
+    "entry": "Entry",
+    "deleteEntry": "Delete Entry",
+    "deleteEntryConfirm": "Are you sure you want to delete this entry?",
+    "delete": "Delete"
+  },
+  "notifications": {
+    "title": "💧 Time to hydrate!",
+    "body": "Don't forget to drink water and log it in the app",
+    "permissionRequired": "Permission Required",
+    "enableNotificationsMessage": "Please enable notifications in your device settings to receive reminders.",
+    "failedToSchedule": "Failed to schedule notifications. Please try again.",
+    "failedToSaveReminders": "Failed to save reminder settings. Please try again."
+  },
+  "common": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "days": {
+      "sunday": "Sun",
+      "monday": "Mon",
+      "tuesday": "Tue",
+      "wednesday": "Wed",
+      "thursday": "Thu",
+      "friday": "Fri",
+      "saturday": "Sat"
+    },
+    "daysShort": {
+      "sunday": "S",
+      "monday": "M",
+      "tuesday": "T",
+      "wednesday": "W",
+      "thursday": "T",
+      "friday": "F",
+      "saturday": "S"
+    },
+    "months": {
+      "january": "Jan",
+      "february": "Feb",
+      "march": "Mar",
+      "april": "Apr",
+      "may": "May",
+      "june": "Jun",
+      "july": "Jul",
+      "august": "Aug",
+      "september": "Sep",
+      "october": "Oct",
+      "november": "Nov",
+      "december": "Dec"
+    }
+  }
+}

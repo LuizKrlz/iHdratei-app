@@ -1,9 +1,9 @@
 import { Container } from "@/components/container";
+import { useI18n } from "@/contexts/i18n-context";
 import { useDeleteRegister } from "@/hooks/use-delete-register";
 import { useGetRegisterLogsByDate } from "@/hooks/use-get-register-logs-by-date";
 import { useGetSettings } from "@/hooks/use-get-settings";
 import {
-  formatDate,
   formatDateKey,
   formatNumber,
   getDaysAgo,
@@ -11,6 +11,7 @@ import {
   mlToOz,
   parseDateKey,
 } from "@/utils/formatting";
+import { formatDateLocalized } from "@/utils/i18n-formatting";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo } from "react";
@@ -25,6 +26,7 @@ import {
 
 export default function DayDetails() {
   const router = useRouter();
+  const { t } = useI18n();
   const { dateKey } = useLocalSearchParams<{ dateKey: string }>();
 
   const date = useMemo(() => {
@@ -53,10 +55,10 @@ export default function DayDetails() {
 
   const isToday = dateKey === todayKey;
   const dateLabel = isToday
-    ? "Today"
+    ? t("history.today")
     : dateKey === formatDateKey(getDaysAgo(1))
-      ? "Yesterday"
-      : formatDate(date);
+      ? t("history.yesterday")
+      : formatDateLocalized(date);
 
   const getProgressColor = (percentage: number) => {
     if (percentage >= 100) return "bg-green-500";
@@ -84,19 +86,19 @@ export default function DayDetails() {
   };
 
   const handleDelete = (registerId: number) => {
-    Alert.alert("Delete Entry", "Are you sure you want to delete this entry?", [
+    Alert.alert(t("history.deleteEntry"), t("history.deleteEntryConfirm"), [
       {
-        text: "Cancel",
+        text: t("common.cancel"),
         style: "cancel",
       },
       {
-        text: "Delete",
+        text: t("history.delete"),
         style: "destructive",
         onPress: async () => {
           try {
             await deleteRegister(registerId);
           } catch {
-            Alert.alert("Error", "Failed to delete entry. Please try again.");
+            Alert.alert(t("settings.error"), t("settings.failedToSave"));
           }
         },
       },
@@ -129,7 +131,7 @@ export default function DayDetails() {
             <View className="flex-row items-center justify-between mb-4">
               <View className="flex-col">
                 <Text className="text-gray-500 dark:text-gray-400 text-sm font-medium uppercase tracking-wider">
-                  Total Intake
+                  {t("history.totalIntake")}
                 </Text>
                 <Text className="text-slate-900 dark:text-white text-3xl font-bold mt-1">
                   {formatNumber(total)} {unit}
@@ -170,7 +172,7 @@ export default function DayDetails() {
         {/* Logs List */}
         <View className="px-4">
           <Text className="text-slate-900 dark:text-white text-lg font-bold mb-4">
-            All Entries ({sortedLogs.length})
+            {t("history.allEntries")} ({sortedLogs.length})
           </Text>
 
           {isLoading ? (
@@ -181,7 +183,7 @@ export default function DayDetails() {
             <View className="items-center justify-center py-12 px-4">
               <MaterialIcons name="water-drop" size={48} color="#94a3b8" />
               <Text className="text-gray-500 dark:text-gray-400 text-sm mt-4">
-                No entries for this day
+                {t("history.noEntries")}
               </Text>
             </View>
           ) : (
@@ -207,7 +209,7 @@ export default function DayDetails() {
                           {formatTime(log.created_at)}
                         </Text>
                         <Text className="text-gray-500 dark:text-gray-400 text-xs">
-                          Entry #{index + 1}
+                          {t("history.entry")} #{index + 1}
                         </Text>
                       </View>
                     </View>

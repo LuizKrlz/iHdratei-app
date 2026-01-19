@@ -2,10 +2,14 @@ import { AnimatedIconWithCircles } from "@/components/onboarding/animated-icon-w
 import { AnimatedLightLeakCircle } from "@/components/onboarding/animated-light-leak-circle";
 import { ProgressIndicators } from "@/components/onboarding/progress-indicators";
 import { ToggleSwitch } from "@/components/toggle-switch";
+import { useI18n } from "@/contexts/i18n-context";
 import { useOnboarding } from "@/contexts/onboarding-context";
 import { useReminderSettings } from "@/hooks/use-reminder-settings";
 import { colors } from "@/theme/constants";
-import { requestNotificationPermission } from "@/utils/notifications";
+import {
+  requestNotificationPermission,
+  setChannelNotification,
+} from "@/utils/notifications";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -39,6 +43,7 @@ export default function OnboardingReminders() {
   const colorScheme = useColorScheme();
   const { saveSettings } = useReminderSettings();
   const { completeOnboarding } = useOnboarding();
+  const { t } = useI18n();
   const [remindersEnabled, setRemindersEnabled] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -123,9 +128,9 @@ export default function OnboardingReminders() {
       const hasPermission = await requestNotificationPermission();
       if (!hasPermission) {
         Alert.alert(
-          "Permission Required",
-          "Please enable notifications in your device settings to receive reminders.",
-          [{ text: "OK" }]
+          t("notifications.permissionRequired"),
+          t("notifications.enableNotificationsMessage"),
+          [{ text: t("common.ok") }]
         );
         setRemindersEnabled(false);
         return;
@@ -141,11 +146,12 @@ export default function OnboardingReminders() {
         DEFAULT_WAKE_UP_TIME,
         DEFAULT_BED_TIME
       );
+      await setChannelNotification();
     } catch (error) {
       console.error("Error saving reminder settings:", error);
       Alert.alert(
-        "Error",
-        "Failed to save reminder settings. Please try again."
+        t("settings.error"),
+        t("notifications.failedToSaveReminders")
       );
     } finally {
       setIsSaving(false);
@@ -295,7 +301,7 @@ export default function OnboardingReminders() {
               className="text-slate-900 dark:text-white tracking-tight text-[32px] font-bold leading-tight text-center pb-4"
               style={styles.title}
             >
-              Don&apos;t forget to drink!
+              {t("onboarding.reminders.title")}
             </Text>
           </Animated.View>
 
@@ -305,8 +311,7 @@ export default function OnboardingReminders() {
               className="text-slate-600 dark:text-white/60 text-[17px] font-normal leading-relaxed text-center px-2 mb-12"
               style={{ fontFamily: "Lexend-Regular" }}
             >
-              Enable smart reminders to stay hydrated. We&apos;ll nudge you only
-              when your body needs water most.
+              {t("onboarding.reminders.description")}
             </Text>
           </Animated.View>
 
@@ -350,7 +355,7 @@ export default function OnboardingReminders() {
                       className="text-slate-900 dark:text-white font-semibold text-[18px]"
                       style={{ fontFamily: "Lexend-SemiBold" }}
                     >
-                      Smart Reminders
+                      {t("onboarding.reminders.smartReminders")}
                     </Text>
                     <ToggleSwitch
                       value={remindersEnabled}
@@ -362,7 +367,7 @@ export default function OnboardingReminders() {
                     className="text-slate-600 dark:text-white/40 text-[14px] mt-1"
                     style={{ fontFamily: "Lexend-Regular" }}
                   >
-                    Based on your activity
+                    {t("onboarding.reminders.basedOnActivity")}
                   </Text>
                 </View>
               </View>
@@ -382,7 +387,7 @@ export default function OnboardingReminders() {
               className="text-deep-blue font-bold text-[19px]"
               style={{ fontFamily: "Lexend-Bold" }}
             >
-              Enable notifications
+              {t("onboarding.reminders.enableNotifications")}
             </Text>
           </Pressable>
 
@@ -390,7 +395,7 @@ export default function OnboardingReminders() {
             className="text-center text-slate-500 dark:text-white/30 text-xs mt-6 px-8 leading-normal"
             style={{ fontFamily: "Lexend-Regular" }}
           >
-            You can personalize your reminder schedule later in settings.
+            {t("onboarding.reminders.personalizeLater")}
           </Text>
 
           {/* Bottom Divider */}

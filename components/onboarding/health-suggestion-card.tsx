@@ -1,4 +1,5 @@
 import { colors } from "@/theme/constants";
+import { useI18n } from "@/contexts/i18n-context";
 import { MaterialIcons } from "@expo/vector-icons";
 import {
   Platform,
@@ -19,6 +20,7 @@ export function HealthSuggestionCard({
   onApply,
 }: HealthSuggestionCardProps) {
   const colorScheme = useColorScheme();
+  const { t } = useI18n();
 
   return (
     <Pressable
@@ -49,13 +51,13 @@ export function HealthSuggestionCard({
           className="text-slate-500 dark:text-white/40 text-[10px] uppercase tracking-[0.15em] font-bold mb-1"
           style={{ fontFamily: "Lexend-Bold" }}
         >
-          Health Suggestion
+          {t("onboarding.goal.healthSuggestion")}
         </Text>
         <Text
           className="text-slate-900 dark:text-white text-lg font-semibold"
           style={{ fontFamily: "Lexend-SemiBold" }}
         >
-          {recommendedValue.toLocaleString("en-US")} ml per day
+          {recommendedValue.toLocaleString("en-US")} {t("onboarding.goal.mlPerDay")}
         </Text>
       </View>
 

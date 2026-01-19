@@ -4,6 +4,7 @@ import { DetailedLogs } from "@/components/history/DetailedLogs";
 import { MonthView } from "@/components/history/MonthView";
 import { WeekView } from "@/components/history/WeekView";
 import { SegmentedControl } from "@/components/segmented-control";
+import { useI18n } from "@/contexts/i18n-context";
 import { useGetAggregatedLogsByDate } from "@/hooks/use-get-aggregated-logs-by-date";
 import { useGetSettings } from "@/hooks/use-get-settings";
 import {
@@ -12,12 +13,12 @@ import {
   getMonthCalendarGrid,
   getMonthEnd,
   getMonthStart,
-  getShortDayName,
   getTodayKey,
   getWeekDates,
   getWeekStart,
   mlToOz,
 } from "@/utils/formatting";
+import { getShortDayNameLocalized } from "@/utils/i18n-formatting";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
@@ -27,6 +28,7 @@ type Period = "Day" | "Week" | "Month";
 export default function History() {
   const router = useRouter();
   const { goal: goalMl, unit } = useGetSettings();
+  const { t } = useI18n();
   const [period, setPeriod] = useState<Period>("Week");
 
   const todayKey = getTodayKey();
@@ -82,7 +84,7 @@ export default function History() {
       const dayGoal = unit === "oz" ? mlToOz(dayGoalMl) : dayGoalMl;
       const percentage =
         dayGoal > 0 ? Math.min(100, (total / dayGoal) * 100) : 0;
-      return { date, key, total, percentage, dayName: getShortDayName(date) };
+      return { date, key, total, percentage, dayName: getShortDayNameLocalized(date) };
     });
   }, [weekDates, weekLogs, goalMl, unit, todayKey]);
 
@@ -216,16 +218,16 @@ export default function History() {
       >
         <View className="flex items-center px-4 py-4 pt-6 justify-center sticky top-0 z-20 bg-background-light/95 dark:bg-background-dark/95">
           <Text className="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em]">
-            History
+            {t("history.title")}
           </Text>
         </View>
 
         <View className="px-4 py-2">
           <SegmentedControl
             options={[
-              { label: "Day", value: "Day" },
-              { label: "Week", value: "Week" },
-              { label: "Month", value: "Month" },
+              { label: t("history.day"), value: "Day" },
+              { label: t("history.week"), value: "Week" },
+              { label: t("history.month"), value: "Month" },
             ]}
             value={period}
             onValueChange={(value) => setPeriod(value as Period)}

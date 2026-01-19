@@ -1,8 +1,11 @@
-import { requestNotificationPermission } from "@/utils/notifications";
 import {
   hasAnyFutureNotifications,
   scheduleTodayNotifications,
 } from "@/utils/notification-scheduler";
+import {
+  requestNotificationPermission,
+  setChannelNotification,
+} from "@/utils/notifications";
 import { storage } from "@/utils/storage";
 import { useEffect, useState } from "react";
 
@@ -33,6 +36,7 @@ export function NotificationInitializer() {
           const hasPermission = await requestNotificationPermission();
 
           if (hasPermission) {
+            await setChannelNotification();
             await scheduleTodayNotifications();
           }
         }

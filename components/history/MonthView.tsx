@@ -1,5 +1,7 @@
 import { Pressable, Text, View } from "react-native";
-import { formatMonthName, formatNumber } from "@/utils/formatting";
+import { formatNumber } from "@/utils/formatting";
+import { formatMonthNameLocalized, getWeekDayHeaders } from "@/utils/i18n-formatting";
+import { useI18n } from "@/contexts/i18n-context";
 import { StatsCard } from "./StatsCard";
 
 interface MonthDayData {
@@ -34,12 +36,14 @@ export function MonthView({
   today,
   onDayPress,
 }: MonthViewProps) {
+  const { t } = useI18n();
+  const weekDayHeaders = getWeekDayHeaders();
   return (
     <>
       <View className="flex-col gap-4 px-4 py-6">
         <View className="flex-col gap-1">
           <Text className="text-gray-500 dark:text-gray-400 text-sm font-medium uppercase tracking-wider">
-            {formatMonthName(today)} Hydration
+            {formatMonthNameLocalized(today)} {t("history.monthHydration")}
           </Text>
           <View className="flex-row items-baseline gap-3">
             <Text className="text-slate-900 dark:text-white text-[32px] font-bold leading-tight">
@@ -47,7 +51,7 @@ export function MonthView({
             </Text>
           </View>
           <Text className="text-gray-400 dark:text-gray-500 text-xs">
-            Average: {formatNumber(monthlyAverage)} {unit} per day
+            {t("history.averagePerDay")} {formatNumber(monthlyAverage)} {unit} {t("history.perDay")}
           </Text>
         </View>
 
@@ -55,7 +59,7 @@ export function MonthView({
         <View className="mt-4 w-full">
           {/* Day headers */}
           <View className="flex-row mb-2">
-            {["M", "T", "W", "T", "F", "S", "S"].map((day, index) => (
+            {weekDayHeaders.map((day, index) => (
               <View key={index} className="flex-1 items-center">
                 <Text className="text-gray-500 dark:text-gray-400 text-xs font-medium">
                   {day}
@@ -155,7 +159,7 @@ export function MonthView({
           iconColor="#2badee"
           iconBgColor="bg-primary/20"
           value={monthlyAverage}
-          label="Daily Average"
+          label={t("history.dailyAverage")}
           unit={unit}
         />
 
@@ -164,7 +168,7 @@ export function MonthView({
           iconColor="#eab308"
           iconBgColor="bg-yellow-500/20"
           value={bestDayInMonth ? `${bestDayInMonth.date.getDate()}` : "N/A"}
-          label="Best Day"
+          label={t("history.bestDay")}
         />
       </View>
     </>

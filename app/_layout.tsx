@@ -9,8 +9,10 @@ import * as SplashScreen from "expo-splash-screen";
 import { openDatabaseSync, SQLiteProvider } from "expo-sqlite";
 import { Suspense, useEffect, useMemo } from "react";
 import { ActivityIndicator } from "react-native";
+import { vexo } from "vexo-analytics";
 
 import { NotificationInitializer } from "@/components/notification-initializer";
+import { I18nProvider } from "@/contexts/i18n-context";
 import {
   OnboardingProvider,
   useOnboarding,
@@ -18,13 +20,16 @@ import {
 
 import migrations from "@/drizzle/migrations";
 
+if (process.env.EXPO_PUBLIC_VEXO_API) {
+  vexo(process.env.EXPO_PUBLIC_VEXO_API);
+}
+
 export const DATABASE_NAME = "ihdratei";
 const STALE_TIME_ONE_MIN = 1000 * 60;
 const GC_TIME_5_MIN = 1000 * 60 * 5;
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
-    shouldShowAlert: true,
     shouldPlaySound: true,
     shouldSetBadge: false,
     shouldShowBanner: true,
@@ -35,7 +40,7 @@ Notifications.setNotificationHandler({
 export default function RootLayout() {
   const expoDb = openDatabaseSync(DATABASE_NAME);
   const db = drizzle(expoDb);
-  const { success, error: errorMigration } = useMigrations(db, migrations);
+  const { success } = useMigrations(db, migrations);
 
   const [loaded, error] = useFonts({
     "Lexend-Light": require("../assets/fonts/Lexend-Light.ttf"),
@@ -59,10 +64,6 @@ export default function RootLayout() {
   );
 
   useEffect(() => {
-    console.log(errorMigration);
-  }, [errorMigration]);
-
-  useEffect(() => {
     if (loaded || error) {
       SplashScreen.hideAsync();
 
@@ -84,10 +85,12 @@ export default function RootLayout() {
           options={{ enableChangeListener: true }}
           useSuspense
         >
-          <OnboardingProvider>
-            <NotificationInitializer />
-            <RootLayoutNav />
-          </OnboardingProvider>
+          <I18nProvider>
+            <OnboardingProvider>
+              <NotificationInitializer />
+              <RootLayoutNav />
+            </OnboardingProvider>
+          </I18nProvider>
         </SQLiteProvider>
       </QueryClientProvider>
     </Suspense>

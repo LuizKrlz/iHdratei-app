@@ -1,4 +1,5 @@
 import { Text, View } from "react-native";
+import { useI18n } from "@/contexts/i18n-context";
 import { LogItem } from "./LogItem";
 
 interface LogData {
@@ -24,12 +25,13 @@ export function DetailedLogs({
   getProgressColor,
   onItemPress,
 }: DetailedLogsProps) {
+  const { t } = useI18n();
   return (
     <>
       {/* Detailed Logs Header */}
       <View className="px-4 pb-2 pt-4">
         <Text className="text-slate-900 dark:text-white text-lg font-bold leading-tight">
-          Detailed Logs
+          {t("history.detailedLogs")}
         </Text>
       </View>
 

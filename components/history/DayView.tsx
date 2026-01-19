@@ -1,5 +1,6 @@
 import { Text, View } from "react-native";
 import { formatNumber } from "@/utils/formatting";
+import { useI18n } from "@/contexts/i18n-context";
 import { StatsCard } from "./StatsCard";
 
 interface DayData {
@@ -17,6 +18,7 @@ interface DayViewProps {
 }
 
 export function DayView({ dayData, goal, unit }: DayViewProps) {
+  const { t } = useI18n();
   const getProgressIcon = () => {
     if (dayData.percentage >= 100) {
       return {
@@ -53,7 +55,7 @@ export function DayView({ dayData, goal, unit }: DayViewProps) {
       <View className="flex-col gap-4 px-4 py-6">
         <View className="flex-col gap-1">
           <Text className="text-gray-500 dark:text-gray-400 text-sm font-medium uppercase tracking-wider">
-            Today&apos;s Hydration
+            {t("history.todayHydration")}
           </Text>
           <View className="flex-row items-baseline gap-3">
             <Text className="text-slate-900 dark:text-white text-[32px] font-bold leading-tight">
@@ -61,7 +63,7 @@ export function DayView({ dayData, goal, unit }: DayViewProps) {
             </Text>
           </View>
           <Text className="text-gray-400 dark:text-gray-500 text-xs">
-            Goal: {formatNumber(goal)} {unit}
+            {t("history.goal")}: {formatNumber(goal)} {unit}
           </Text>
         </View>
 
@@ -88,7 +90,7 @@ export function DayView({ dayData, goal, unit }: DayViewProps) {
                 {dayData.percentage.toFixed(0)}%
               </Text>
               <Text className="text-gray-500 dark:text-gray-400 text-sm">
-                of goal
+                {t("history.ofGoal")}
               </Text>
             </View>
           </View>
@@ -102,7 +104,7 @@ export function DayView({ dayData, goal, unit }: DayViewProps) {
           iconColor="#2badee"
           iconBgColor="bg-primary/20"
           value={dayData.total}
-          label="Today's Intake"
+          label={t("history.todayIntake")}
           unit={unit}
         />
 
@@ -111,7 +113,7 @@ export function DayView({ dayData, goal, unit }: DayViewProps) {
           iconColor={progressIcon.color}
           iconBgColor={progressIcon.bgColor}
           value={`${dayData.percentage.toFixed(0)}%`}
-          label="Goal Progress"
+          label={t("history.goalProgress")}
         />
       </View>
     </>

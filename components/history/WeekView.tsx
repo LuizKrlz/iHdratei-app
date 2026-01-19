@@ -1,4 +1,6 @@
-import { formatDate, formatNumber } from "@/utils/formatting";
+import { formatNumber } from "@/utils/formatting";
+import { formatDateLocalized, getShortDayNameLocalized } from "@/utils/i18n-formatting";
+import { useI18n } from "@/contexts/i18n-context";
 import { MaterialIcons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 import { StatsCard } from "./StatsCard";
@@ -31,12 +33,13 @@ export function WeekView({
   todayKey,
   onDayPress,
 }: WeekViewProps) {
+  const { t } = useI18n();
   return (
     <>
       <View className="flex-col gap-4 px-4 py-6">
         <View className="flex-col gap-1">
           <Text className="text-gray-500 dark:text-gray-400 text-sm font-medium uppercase tracking-wider">
-            Weekly Hydration
+            {t("history.weeklyHydration")}
           </Text>
           <View className="flex-row items-baseline gap-3">
             <Text className="text-slate-900 dark:text-white text-[32px] font-bold leading-tight">
@@ -50,7 +53,7 @@ export function WeekView({
             </View>
           </View>
           <Text className="text-gray-400 dark:text-gray-500 text-xs">
-            vs. last week
+            {t("history.vsLastWeek")}
           </Text>
         </View>
 
@@ -59,7 +62,7 @@ export function WeekView({
           {/* Goal Line */}
           <View className="absolute top-[30%] left-0 w-full border-t border-dashed border-gray-400/30 z-10 flex-row items-center">
             <Text className="absolute right-0 -top-3 bg-background-light dark:bg-background-dark px-2 py-0.5 rounded text-[10px] font-semibold text-gray-700 dark:text-gray-300 border border-gray-300/50 dark:border-gray-600/50 z-20">
-              GOAL
+              {t("history.goalLabel")}
             </Text>
           </View>
 
@@ -127,7 +130,7 @@ export function WeekView({
           iconColor="#2badee"
           iconBgColor="bg-primary/20"
           value={dailyAverage}
-          label="Daily Average"
+          label={t("history.dailyAverage")}
           unit={unit}
         />
 
@@ -135,8 +138,8 @@ export function WeekView({
           icon="emoji-events"
           iconColor="#eab308"
           iconBgColor="bg-yellow-500/20"
-          value={bestDay ? formatDate(bestDay.date).split(",")[0] : "N/A"}
-          label="Best Day"
+          value={bestDay ? formatDateLocalized(bestDay.date).split(",")[0] : "N/A"}
+          label={t("history.bestDay")}
         />
       </View>
     </>

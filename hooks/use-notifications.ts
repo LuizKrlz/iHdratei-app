@@ -1,12 +1,21 @@
+import { useI18n } from "@/contexts/i18n-context";
+import {
+  cancelTodayNotifications,
+  scheduleTodayNotifications,
+} from "@/utils/notification-scheduler";
+import {
+  cancelAllScheduledNotifications,
+  requestNotificationPermission,
+  setChannelNotification,
+} from "@/utils/notifications";
 import { useCallback } from "react";
 import { Alert } from "react-native";
-import { cancelAllScheduledNotifications, requestNotificationPermission } from "@/utils/notifications";
-import { cancelTodayNotifications, scheduleTodayNotifications } from "@/utils/notification-scheduler";
 
 /**
  * Hook to manage reminder notifications
  */
 export function useNotifications() {
+  const { t } = useI18n();
   /**
    * Requests permission and schedules notifications if granted
    * Uses the new scheduling approach with Date triggers
@@ -14,7 +23,11 @@ export function useNotifications() {
   const requestPermissionAndSchedule = useCallback(
     async (
       enabled: boolean,
-      frequency: "fifteen_minutes" | "half_hour" | "forty_five_minutes" | "one_hour",
+      frequency:
+        | "fifteen_minutes"
+        | "half_hour"
+        | "forty_five_minutes"
+        | "one_hour",
       wakeUpTime: string,
       bedTime: string
     ): Promise<boolean> => {
@@ -29,14 +42,15 @@ export function useNotifications() {
 
       if (!hasPermission) {
         Alert.alert(
-          "Permission Required",
-          "Please enable notifications in your device settings to receive reminders.",
-          [{ text: "OK" }]
+          t("notifications.permissionRequired"),
+          t("notifications.enableNotificationsMessage"),
+          [{ text: t("common.ok") }]
         );
         return false;
       }
 
       try {
+        await setChannelNotification();
         // Cancel today's notifications before scheduling new ones (in case settings changed)
         await cancelTodayNotifications();
         // Schedule notifications for today using the new service
@@ -44,19 +58,16 @@ export function useNotifications() {
         return true;
       } catch (error) {
         console.error("Error scheduling notifications:", error);
-        Alert.alert(
-          "Error",
-          "Failed to schedule notifications. Please try again.",
-          [{ text: "OK" }]
-        );
+        Alert.alert(t("settings.error"), t("notifications.failedToSchedule"), [
+          { text: t("common.ok") },
+        ]);
         return false;
       }
     },
-    []
+    [t]
   );
 
   return {
     requestPermissionAndSchedule,
   };
 }
-

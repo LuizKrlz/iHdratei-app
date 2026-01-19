@@ -2,6 +2,7 @@ import { AnimatedIconWithCircles } from "@/components/onboarding/animated-icon-w
 import { AnimatedLightLeakCircle } from "@/components/onboarding/animated-light-leak-circle";
 import { ProgressIndicators } from "@/components/onboarding/progress-indicators";
 import { colors } from "@/theme/constants";
+import { useI18n } from "@/contexts/i18n-context";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
 import {
@@ -25,6 +26,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function Onboarding() {
   const router = useRouter();
   const colorScheme = useColorScheme();
+  const { t } = useI18n();
 
   // Animation values for title and description
   const titleOpacity = useSharedValue(0);
@@ -159,7 +161,7 @@ export default function Onboarding() {
               className="text-slate-900 dark:text-white tracking-tight text-[36px] font-bold leading-tight text-center"
               style={styles.neonText}
             >
-              Welcome to iHdratei
+              {t("onboarding.welcome.title")}
             </Text>
           </Animated.View>
 
@@ -174,8 +176,7 @@ export default function Onboarding() {
                 fontFamily: "Lexend-Light",
               }}
             >
-              Step into a world of vibrant health. Your journey to perfect
-              hydration starts here.
+              {t("onboarding.welcome.description")}
             </Text>
           </Animated.View>
         </View>
@@ -195,7 +196,7 @@ export default function Onboarding() {
               className="text-deep-blue font-bold text-lg"
               style={{ fontFamily: "Lexend-Bold" }}
             >
-              Get Started
+              {t("onboarding.welcome.getStarted")}
             </Text>
           </Pressable>
 

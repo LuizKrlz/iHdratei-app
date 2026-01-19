@@ -1,0 +1,161 @@
+{
+  "onboarding": {
+    "welcome": {
+      "title": "Bem-vindo ao iHdratei",
+      "description": "Entre em um mundo de saúde vibrante. Sua jornada para a hidratação perfeita começa aqui.",
+      "getStarted": "Começar"
+    },
+    "goal": {
+      "title": "Qual é sua meta diária?",
+      "description": "Personalize sua jornada. Você pode alterar isso a qualquer momento.",
+      "step": "Passo 2 de 3",
+      "continue": "Continuar",
+      "decideLater": "Vou decidir depois",
+      "healthSuggestion": "Sugestão de Saúde",
+      "mlPerDay": "ml por dia"
+    },
+    "reminders": {
+      "title": "Não esqueça de beber!",
+      "description": "Ative lembretes inteligentes para se manter hidratado. Vamos te avisar apenas quando seu corpo mais precisa de água.",
+      "smartReminders": "Lembretes Inteligentes",
+      "basedOnActivity": "Baseado na sua atividade",
+      "enableNotifications": "Ativar notificações",
+      "personalizeLater": "Você pode personalizar seu horário de lembretes depois nas configurações."
+    }
+  },
+  "home": {
+    "dailyGoal": "Meta Diária",
+    "goal": "Meta",
+    "addWaterIntake": "Adicionar Ingestão de Água",
+    "amountIn": "Quantidade em",
+    "cancel": "Cancelar",
+    "add": "Adicionar",
+    "amountMustBeAtLeast": "A quantidade deve ser pelo menos 1",
+    "small": "Pequeno",
+    "large": "Grande",
+    "tapPlusFor": "Toque no mais para",
+    "default": "padrão"
+  },
+  "navigation": {
+    "home": "Início",
+    "history": "Histórico",
+    "settings": "Configurações"
+  },
+  "settings": {
+    "title": "Configurações",
+    "dailyGoal": {
+      "title": "Meta Diária",
+      "targetAmount": "Quantidade alvo",
+      "recommendedDailyIntake": "Ingestão diária recomendada:"
+    },
+    "units": {
+      "title": "Unidades",
+      "milliliters": "Mililitros (ml)",
+      "ounces": "Onças (oz)"
+    },
+    "reminders": {
+      "title": "Lembretes",
+      "enableReminders": "Ativar Lembretes",
+      "getNotified": "Receba notificações para beber água",
+      "frequency": "Frequência",
+      "every": "A cada",
+      "min": "min",
+      "hour": "hora",
+      "hours": "horas",
+      "wakeUpTime": "Horário de acordar",
+      "bedtime": "Horário de dormir",
+      "selectFrequency": "Selecione a frequência dos lembretes",
+      "every15Minutes": "A cada 15 minutos",
+      "every30Minutes": "A cada 30 minutos",
+      "every45Minutes": "A cada 45 minutos",
+      "every1Hour": "A cada 1 hora"
+    },
+    "saveChanges": "Salvar Alterações",
+    "resetOnboarding": "Redefinir Onboarding (Dev)",
+    "appVersion": "Versão do App 1.0.0",
+    "success": "Sucesso",
+    "settingsSaved": "Configurações salvas com sucesso!",
+    "error": "Erro",
+    "failedToSave": "Falha ao salvar configurações. Por favor, tente novamente.",
+    "resetOnboardingTitle": "Redefinir Onboarding",
+    "resetOnboardingMessage": "Isso redefinirá o fluxo de onboarding. Você será redirecionado para a tela de onboarding.",
+    "reset": "Redefinir",
+    "goalRequired": "A meta é obrigatória",
+    "goalBetween": "A meta deve estar entre 1 e 10000"
+  },
+  "history": {
+    "title": "Histórico",
+    "day": "Dia",
+    "week": "Semana",
+    "month": "Mês",
+    "todayHydration": "Hidratação de Hoje",
+    "goal": "Meta",
+    "ofGoal": "da meta",
+    "todayIntake": "Ingestão de Hoje",
+    "goalProgress": "Progresso da Meta",
+    "weeklyHydration": "Hidratação Semanal",
+    "vsLastWeek": "vs. semana passada",
+    "goalLabel": "META",
+    "dailyAverage": "Média Diária",
+    "bestDay": "Melhor Dia",
+    "monthHydration": "Hidratação",
+    "averagePerDay": "Média:",
+    "perDay": "por dia",
+    "detailedLogs": "Registros Detalhados",
+    "today": "Hoje",
+    "yesterday": "Ontem",
+    "record": "registro",
+    "records": "registros",
+    "totalIntake": "Ingestão Total",
+    "allEntries": "Todas as Entradas",
+    "noEntries": "Nenhuma entrada para este dia",
+    "entry": "Entrada",
+    "deleteEntry": "Excluir Entrada",
+    "deleteEntryConfirm": "Tem certeza de que deseja excluir esta entrada?",
+    "delete": "Excluir"
+  },
+  "notifications": {
+    "title": "💧 Hora de se hidratar!",
+    "body": "Não esqueça de beber água e registrar no app",
+    "permissionRequired": "Permissão Necessária",
+    "enableNotificationsMessage": "Por favor, ative as notificações nas configurações do dispositivo para receber lembretes.",
+    "failedToSchedule": "Falha ao agendar notificações. Por favor, tente novamente.",
+    "failedToSaveReminders": "Falha ao salvar configurações de lembretes. Por favor, tente novamente."
+  },
+  "common": {
+    "ok": "OK",
+    "cancel": "Cancelar",
+    "days": {
+      "sunday": "Dom",
+      "monday": "Seg",
+      "tuesday": "Ter",
+      "wednesday": "Qua",
+      "thursday": "Qui",
+      "friday": "Sex",
+      "saturday": "Sáb"
+    },
+    "daysShort": {
+      "sunday": "D",
+      "monday": "S",
+      "tuesday": "T",
+      "wednesday": "Q",
+      "thursday": "Q",
+      "friday": "S",
+      "saturday": "S"
+    },
+    "months": {
+      "january": "Jan",
+      "february": "Fev",
+      "march": "Mar",
+      "april": "Abr",
+      "may": "Mai",
+      "june": "Jun",
+      "july": "Jul",
+      "august": "Ago",
+      "september": "Set",
+      "october": "Out",
+      "november": "Nov",
+      "december": "Dez"
+    }
+  }
+}

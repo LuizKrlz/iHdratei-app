@@ -48,7 +48,16 @@
         {
           "icon": "./assets/images/icon.png",
           "color": "#2badee",
-          "sounds": []
+          "sounds": ["./assets/sounds/water_sound.wav"]
+        }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": ["en", "pt"],
+            "android": ["en", "pt"]
+          }
         }
       ]
     ],
