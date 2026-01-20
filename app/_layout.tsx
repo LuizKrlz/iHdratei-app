@@ -1,3 +1,4 @@
+import migrations from "@/drizzle/migrations";
 import "@/global.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { drizzle } from "drizzle-orm/expo-sqlite";
@@ -9,7 +10,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { openDatabaseSync, SQLiteProvider } from "expo-sqlite";
 import { Suspense, useEffect, useMemo } from "react";
 import { ActivityIndicator } from "react-native";
-import { vexo } from "vexo-analytics";
+import { identifyDevice, vexo } from "vexo-analytics";
 
 import { NotificationInitializer } from "@/components/notification-initializer";
 import { I18nProvider } from "@/contexts/i18n-context";
@@ -17,10 +18,9 @@ import {
   OnboardingProvider,
   useOnboarding,
 } from "@/contexts/onboarding-context";
+import { ensureDeviceId } from "@/utils/device-id";
 
-import migrations from "@/drizzle/migrations";
-
-if (process.env.EXPO_PUBLIC_VEXO_API) {
+if (process.env.EXPO_PUBLIC_VEXO_API && !__DEV__) {
   vexo(process.env.EXPO_PUBLIC_VEXO_API);
 }
 
@@ -72,6 +72,27 @@ export default function RootLayout() {
       }
     }
   }, [loaded, error, success]);
+
+  // Initialize device ID on app startup
+  useEffect(() => {
+    const initializeDeviceId = async () => {
+      try {
+        const deviceId = await ensureDeviceId();
+
+        // Pass device ID to Vexo if available
+        // Vexo may use this for user identification
+        if (process.env.EXPO_PUBLIC_VEXO_API && deviceId) {
+          // Vexo typically identifies users through the initialization
+          // The device ID will be available for tracking purposes
+          identifyDevice(deviceId);
+        }
+      } catch (error) {
+        console.error("Error initializing device ID:", error);
+      }
+    };
+
+    initializeDeviceId();
+  }, []);
 
   if (!loaded && !error) {
     return null;

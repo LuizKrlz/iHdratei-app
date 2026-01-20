@@ -327,26 +327,13 @@ export default function OnboardingReminders() {
             >
               <View className="flex flex-row items-start">
                 <View
-                  className="p-3 rounded-2xl border"
-                  style={[
-                    styles.iconBox,
-                    {
-                      borderColor:
-                        colorScheme === "dark"
-                          ? `${colors.primary}4D`
-                          : `${colors.primary}26`, // 30% opacity
-                      backgroundColor:
-                        colorScheme === "dark"
-                          ? `${colors.primary}33`
-                          : `${colors.primary}14`, // 20% opacity
-                    },
-                  ]}
+                  className="size-12 rounded-2xl flex items-center justify-center"
+                  style={{ backgroundColor: `${colors.primary}1A` }}
                 >
                   <MaterialIcons
                     name="water-drop"
                     size={32}
                     color={colors.primary}
-                    style={styles.waterDropIcon}
                   />
                 </View>
                 <View className="flex flex-col flex-1 ml-4">
@@ -439,32 +426,6 @@ const styles = StyleSheet.create({
       },
       android: {
         elevation: 8,
-      },
-    }),
-  },
-  iconBox: {
-    ...Platform.select({
-      ios: {
-        shadowColor: colors.primary,
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-      },
-      android: {
-        elevation: 4,
-      },
-    }),
-  },
-  waterDropIcon: {
-    ...Platform.select({
-      ios: {
-        shadowColor: colors.primary,
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.8,
-        shadowRadius: 8,
-      },
-      android: {
-        elevation: 4,
       },
     }),
   },

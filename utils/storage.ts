@@ -9,6 +9,7 @@ const STORAGE_KEYS = {
   BEDTIME: "@water_tracker:bedtime",
   INTAKE_HISTORY: "@water_tracker:intake_history",
   ONBOARDING_COMPLETE: "@water_tracker:onboarding_complete",
+  DEVICE_ID: "@water_tracker:device_id",
 } as const;
 
 export const storage = {
@@ -99,5 +100,15 @@ export const storage = {
       STORAGE_KEYS.ONBOARDING_COMPLETE,
       complete.toString()
     );
+  },
+
+  // Device ID
+  async getDeviceId(): Promise<string | null> {
+    const value = await AsyncStorage.getItem(STORAGE_KEYS.DEVICE_ID);
+    return value;
+  },
+
+  async setDeviceId(id: string): Promise<void> {
+    await AsyncStorage.setItem(STORAGE_KEYS.DEVICE_ID, id);
   },
 };

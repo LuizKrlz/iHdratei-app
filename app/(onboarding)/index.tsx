@@ -1,8 +1,8 @@
 import { AnimatedIconWithCircles } from "@/components/onboarding/animated-icon-with-circles";
 import { AnimatedLightLeakCircle } from "@/components/onboarding/animated-light-leak-circle";
 import { ProgressIndicators } from "@/components/onboarding/progress-indicators";
-import { colors } from "@/theme/constants";
 import { useI18n } from "@/contexts/i18n-context";
+import { colors } from "@/theme/constants";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
 import {
@@ -171,7 +171,7 @@ export default function Onboarding() {
             style={descriptionAnimatedStyle}
           >
             <Text
-              className="text-lg leading-relaxed text-center text-slate-600 dark:text-primary/70"
+              className="text-lg leading-relaxed text-center text-slate-600 dark:text-white/50"
               style={{
                 fontFamily: "Lexend-Light",
               }}
