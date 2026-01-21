@@ -88,6 +88,7 @@ export async function scheduleReminderNotifications(
   const identifiers: string[] = [];
   const dateKey = getDateKey(date);
   const now = new Date();
+  const skippedTimes: string[] = [];
 
   for (const { hour, minute } of times) {
     const notificationDate = new Date(
@@ -100,25 +101,31 @@ export async function scheduleReminderNotifications(
 
     // Skip past notifications if onlyFuture is true
     if (onlyFuture && notificationDate <= now) {
+      if (__DEV__) {
+        skippedTimes.push(
+          `${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}`
+        );
+      }
       continue;
     }
 
-    const identifier = `reminder-${dateKey}:${hour.toString().padStart(2, "0")}`;
+    const identifier = `reminder-${dateKey}:${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}`;
 
     await Notifications.scheduleNotificationAsync({
       identifier,
       content: {
         title: t("notifications.title"),
         body: t("notifications.body"),
-        sound: "water_sound.wav",
+        
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: notificationDate,
+        channelId: "general",
       },
     });
 
-    identifiers.push(identifier);
+    identifiers.push(identifier);   
   }
 
   return identifiers;

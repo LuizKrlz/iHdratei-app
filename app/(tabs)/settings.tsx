@@ -266,6 +266,17 @@ export default function Settings() {
                   Test Notification
                 </Text>
               </Pressable>
+
+              {/* Dev Mode: Debug Notifications Screen */}
+              <Pressable
+                onPress={() => router.push("/(tabs)/debug-notifications")}
+                className="w-full bg-purple-500/10 dark:bg-purple-500/20 border border-purple-500/30 text-purple-500 font-bold py-3 rounded-xl active:scale-[0.98] flex-row items-center justify-center gap-2"
+              >
+                <MaterialIcons name="bug-report" size={18} color="#a855f7" />
+                <Text className="text-purple-500 font-semibold text-sm">
+                  Debug Notifications
+                </Text>
+              </Pressable>
             </>
           )}
 

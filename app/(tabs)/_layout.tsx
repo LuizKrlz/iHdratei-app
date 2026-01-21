@@ -50,6 +50,13 @@ export default function RootLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="debug-notifications"
+        options={{
+          href: null, // Hide from tab bar
+          title: "Debug Notifications",
+        }}
+      />
     </Tabs>
   );
 }

@@ -1,7 +1,6 @@
 import * as Notifications from "expo-notifications";
-import { scheduleReminderNotifications } from "./notifications";
+import { getDateKey, scheduleReminderNotifications } from "./notifications";
 import { storage } from "./storage";
-import { getDateKey } from "./notifications";
 
 /**
  * Checks if there is at least one scheduled notification in the future
@@ -74,4 +73,82 @@ export async function scheduleNotificationsForDate(
  */
 export async function scheduleTodayNotifications(): Promise<string[]> {
   return scheduleNotificationsForDate(new Date(), true);
+}
+
+/**
+ * Gets all scheduled notifications with their details
+ * Useful for debugging
+ */
+export async function getAllScheduledNotificationsWithDetails(): Promise<
+  {
+    identifier: string;
+    title: string | undefined;
+    body: string | undefined;
+    scheduledTime: Date | null;
+    triggerType: string;
+    rawTrigger: unknown;
+    channelId: string | null;
+  }[]
+> {
+  const scheduledNotifications =
+    await Notifications.getAllScheduledNotificationsAsync();
+
+  return scheduledNotifications.map((notification) => {
+    const trigger = notification.trigger as any;
+    let scheduledTime: Date | null = null;
+    let triggerType = trigger?.type ?? "unknown";
+
+    // Try to extract date from various trigger formats
+    // expo-notifications can return date in different properties depending on platform/version
+    const possibleDateFields = ["date", "value", "timestamp", "dateComponents"];
+    let dateValue: unknown = null;
+
+    for (const field of possibleDateFields) {
+      if (trigger?.[field] !== undefined) {
+        dateValue = trigger[field];
+        break;
+      }
+    }
+
+    if (dateValue !== null) {
+      if (typeof dateValue === "number") {
+        // Unix timestamp - check if it's in seconds or milliseconds
+        // If timestamp is less than year 2000 in ms, it's probably in seconds
+        const timestamp = dateValue < 946684800000 ? dateValue * 1000 : dateValue;
+        scheduledTime = new Date(timestamp);
+      } else if (typeof dateValue === "string") {
+        scheduledTime = new Date(dateValue);
+      } else if (dateValue instanceof Date) {
+        scheduledTime = dateValue;
+      } else if (typeof dateValue === "object" && dateValue !== null) {
+        // Handle dateComponents format (iOS)
+        const dc = dateValue as any;
+        if (dc.year && dc.month && dc.day) {
+          scheduledTime = new Date(
+            dc.year,
+            (dc.month || 1) - 1, // month is 1-indexed in dateComponents
+            dc.day || 1,
+            dc.hour || 0,
+            dc.minute || 0,
+            dc.second || 0
+          );
+        }
+      }
+    }
+
+    // Validate the date
+    if (scheduledTime && isNaN(scheduledTime.getTime())) {
+      scheduledTime = null;
+    }
+
+    return {
+      identifier: notification.identifier,
+      title: notification.content.title ?? undefined,
+      body: notification.content.body ?? undefined,
+      scheduledTime,
+      triggerType: String(triggerType),
+      rawTrigger: trigger,
+      channelId: trigger?.channelId ?? null,
+    };
+  });
 }
