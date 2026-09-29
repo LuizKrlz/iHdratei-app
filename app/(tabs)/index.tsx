@@ -1,4 +1,5 @@
 import { Container } from "@/components/container";
+import { FadeInView } from "@/components/fade-in-view";
 import {
   AddWaterModal,
   TAddWaterModalRef,
@@ -13,9 +14,8 @@ import { useGetTodayGoal } from "@/hooks/use-get-today-goal";
 import { useGetTodayRegisterLogs } from "@/hooks/use-get-today-register-logs";
 import { useGoalCompletionNotifications } from "@/hooks/use-goal-completion-notifications";
 import { mlToOz, ozToMl } from "@/utils/formatting";
-import { useRouter } from "expo-router";
 import React, { useRef } from "react";
-import { Platform, StatusBar, useColorScheme, View } from "react-native";
+import { Platform, StatusBar, Text, useColorScheme, View } from "react-native";
 
 const quickAddAmountsMl = [250, 350, 500];
 const quickAddAmountsOz = [8, 12, 17];
@@ -64,8 +64,6 @@ export default function DailyTracker() {
 
   const isAndroid = Platform.OS === "android";
 
-  const router = useRouter();
-
   return (
     <Container>
       <StatusBar
@@ -78,31 +76,34 @@ export default function DailyTracker() {
         }
       />
       <View
-        className={`relative flex flex-1 w-full flex-col overflow-hidden ${
-          colorScheme === "dark" ? "bg-deep-blue" : "bg-background-light"
-        }`}
+        className={`relative flex flex-1 w-full flex-col overflow-hidden bg-background-light dark:bg-deep-blue`}
       >
-        {/* Top spacing */}
-        <View className="h-12 w-full" />
-
         {/* Header */}
         <HomeHeader />
 
+        {percentage === 100 && (
+          <FadeInView>
+            <View className="bg-green-200 rounded-xl p-2 md:p-4 mx-auto">
+              <Text className="text-green-800 font-semibold text-sm md:text-lg">
+                Congratulations! You've reached your daily goal!
+              </Text>
+            </View>
+          </FadeInView>
+        )}
+
         {/* Progress Ring Section */}
-        <View className="flex-1 flex flex-col items-center justify-center relative">
-          <View className="relative flex items-center justify-center w-80 h-80">
-            <CircularProgress
-              percentage={percentage}
-              todayIntake={todayIntake}
-              goal={goal}
-              unit={unit}
-            />
-            <BadgePercentage percentage={percentage} />
-          </View>
+        <View className="relative flex-1 mx-auto my-10 flex items-center justify-center size-60 md:size-80">
+          <CircularProgress
+            percentage={percentage}
+            todayIntake={todayIntake}
+            goal={goal}
+            unit={unit}
+          />
+          <BadgePercentage percentage={percentage} />
         </View>
 
         {/* Quick Actions Section */}
-        <View className="pb-8 pt-8 flex flex-col items-center gap-10">
+        <View className="pt-8 mt-4 flex flex-col items-center gap-10">
           <QuickActionChips
             options={quickAddAmounts}
             onAdd={handleQuickAdd}

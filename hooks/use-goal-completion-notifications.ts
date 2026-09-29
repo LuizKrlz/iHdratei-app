@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
 import { cancelTodayNotifications, scheduleNotificationsForDate } from "@/utils/notification-scheduler";
 import { storage } from "@/utils/storage";
+import { checkAndRequestReview } from "@/utils/store-review";
+import { useEffect, useRef } from "react";
 
 /**
  * Hook that watches totalMl and goalMl to detect goal completion.
@@ -43,6 +44,9 @@ export function useGoalCompletionNotifications(
 
           // Schedule all notifications for tomorrow (all times, not just future)
           await scheduleNotificationsForDate(tomorrow, false);
+
+          // Check if we should ask for a store review
+          await checkAndRequestReview();
         } catch (error) {
           console.error("Error handling goal completion notifications:", error);
         }

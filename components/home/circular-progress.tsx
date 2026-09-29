@@ -1,15 +1,14 @@
 import { formatNumber } from "@/utils/formatting";
 import { MaterialIcons } from "@expo/vector-icons";
-import React, { useEffect } from "react";
-import { StyleSheet, Text, useColorScheme, View } from "react-native";
-import Animated, {
-  useAnimatedProps,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
-import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
-
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+import React, { useMemo } from "react";
+import {
+  StyleSheet,
+  Text,
+  useColorScheme,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import CircularProgressIndicator from "react-native-circular-progress-indicator";
 
 interface CircularProgressProps {
   percentage: number; // 0-100
@@ -24,93 +23,65 @@ export function CircularProgress({
   goal,
   unit,
 }: CircularProgressProps) {
+  const { width, height } = useWindowDimensions();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
-  const radius = 45;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = useSharedValue(circumference);
 
-  useEffect(() => {
-    const offset = circumference * (1 - percentage / 100);
-    strokeDashoffset.value = withTiming(offset, { duration: 700 });
-  }, [percentage, circumference]);
+  const sizeSvgProgress = Math.min(width, height) * (height < 700 ? 0.55 : 0.7);
+  const radius = useMemo(() => sizeSvgProgress / 2, [sizeSvgProgress]);
 
-  const animatedProps = useAnimatedProps(() => {
-    return {
-      strokeDashoffset: strokeDashoffset.value,
-    };
-  });
+  // Fixed width to match visual style or relative if preferred
+  // Original was 5 units in 100 viewBox => 5%.
+  // Let's keep it proportional if the original was dynamic, but here we can try a fixed meaningful width or calculated.
+  // Original: viewBox="0 0 100 100", strokeWidth="5".
+  // So stroke was 5% of the size.
+  const calculatedStrokeWidth = useMemo(
+    () => sizeSvgProgress * 0.05,
+    [sizeSvgProgress],
+  );
 
   return (
-    <View className="relative flex items-center justify-center w-80 h-80">
-      {/* Radial gradient background effect - using View with opacity */}
-      {isDark && (
-        <View
-          className="absolute top-1/2 left-1/2 w-[108%] h-[108%] rounded-full"
-          style={[
-            {
-              backgroundColor: "rgba(0, 209, 255, 0.08)",
-              transform: [{ translateX: -151 }, { translateY: -117 }],
-            },
-          ]}
-        />
-      )}
-
-      {/* SVG Progress Ring */}
-      <Svg
-        width={320}
-        height={320}
-        style={[
-          StyleSheet.absoluteFill,
-          {
-            transform: [
-              { rotate: "-90deg" },
-              { translateY: -20 },
-              { translateX: -15 },
-            ],
-          },
-        ]}
-        viewBox="0 0 100 100"
+    <View className="relative flex items-center justify-center w-full h-full">
+      {/* Progress Ring */}
+      <View
+        style={StyleSheet.absoluteFill}
+        className="items-center justify-center relative"
       >
-        <Defs>
-          <RadialGradient id="progressGlow" cx="50%" cy="50%">
-            <Stop
-              offset="0%"
-              stopColor="rgba(0, 209, 255, 0.8)"
-              stopOpacity="1"
-            />
-            <Stop
-              offset="100%"
-              stopColor="rgba(0, 209, 255, 0)"
-              stopOpacity="0"
-            />
-          </RadialGradient>
-        </Defs>
-        {/* Background circle */}
-        <Circle
-          cx="50"
-          cy="50"
-          r={radius}
-          fill="transparent"
-          stroke={isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.1)"}
-          strokeWidth="5"
+        {/* Radial gradient background effect */}
+        {isDark && (
+          <View
+            className="absolute rounded-full -z-10"
+            style={{
+              width: sizeSvgProgress * 1.01, // Slight glow effect larger than circle
+              height: sizeSvgProgress * 1.01,
+              shadowRadius: 20,
+              shadowColor: "#00D1FF",
+              shadowOffset: { width: 0, height: 0 },
+              shadowOpacity: 0.5,
+              // elevation: 10, // Removed to fix visual glitch on Android (octagon shape/overlay)
+              backgroundColor: "rgba(0, 209, 255, 0.08)",
+            }}
+          />
+        )}
+
+        <CircularProgressIndicator
+          value={percentage}
+          maxValue={100}
+          radius={radius}
+          activeStrokeColor="#00D1FF"
+          inActiveStrokeColor={
+            isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.1)"
+          }
+          activeStrokeWidth={calculatedStrokeWidth}
+          inActiveStrokeWidth={calculatedStrokeWidth}
+          showProgressValue={false}
+          duration={700}
+          rotation={0} // Library usually starts from top by default or we can adjust
         />
-        {/* Progress circle */}
-        <AnimatedCircle
-          cx="50"
-          cy="50"
-          r={radius}
-          fill="transparent"
-          stroke="#00D1FF"
-          strokeDasharray={circumference}
-          strokeLinecap="round"
-          strokeWidth="5"
-          animatedProps={animatedProps}
-        />
-      </Svg>
+      </View>
 
       {/* Center Content */}
-      <View className="flex flex-col items-center justify-center z-10 w-full">
+      <View className="absolute  z-10 left-0 right-0 top-0 bottom-0 flex items-center justify-center">
         <View
           className="p-4 rounded-full mb-2 items-center justify-center"
           style={{
@@ -121,7 +92,7 @@ export function CircularProgress({
         >
           <MaterialIcons
             name="water-drop"
-            size={48}
+            size={height > 700 ? 48 : 32}
             color="#00D1FF"
             style={{
               textShadowColor: isDark
@@ -133,9 +104,7 @@ export function CircularProgress({
           />
         </View>
         <Text
-          className={`text-6xl font-bold tracking-tighter ${
-            isDark ? "text-white" : "text-slate-900"
-          }`}
+          className={`text-4xl md:text-6xl font-bold tracking-tighter text-slate-900 dark:text-white`}
           style={{
             textShadowColor: isDark ? "rgba(0, 209, 255, 0.6)" : "transparent",
             textShadowOffset: { width: 0, height: 0 },
@@ -147,13 +116,7 @@ export function CircularProgress({
           {formatNumber(todayIntake)}
         </Text>
         <Text
-          className={`text-sm font-medium mt-1 uppercase tracking-widest ${
-            isDark ? "text-white/40" : "text-slate-500"
-          }`}
-          style={{
-            textAlign: "center",
-            width: "100%",
-          }}
+          className={`text-xs md:text-sm font-medium mt-1 uppercase tracking-widest text-slate-500 dark:text-white/40 text-center w-full`}
         >
           {unit} / {formatNumber(goal)}
           {unit}
