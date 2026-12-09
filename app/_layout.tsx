@@ -19,6 +19,7 @@ import {
   useOnboarding,
 } from "@/contexts/onboarding-context";
 import { ensureDeviceId } from "@/utils/device-id";
+import { storage } from "@/utils/storage";
 
 if (process.env.EXPO_PUBLIC_VEXO_API && !__DEV__) {
   vexo(process.env.EXPO_PUBLIC_VEXO_API);
@@ -86,8 +87,11 @@ export default function RootLayout() {
           // The device ID will be available for tracking purposes
           identifyDevice(deviceId);
         }
+
+        // Initialize first launch date if not already set
+        await storage.getFirstLaunchDate();
       } catch (error) {
-        console.error("Error initializing device ID:", error);
+        console.error("Error initializing app:", error);
       }
     };
 

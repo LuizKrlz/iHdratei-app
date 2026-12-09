@@ -152,3 +152,30 @@ export async function getAllScheduledNotificationsWithDetails(): Promise<
     };
   });
 }
+
+import { t } from "@/i18n";
+
+/**
+ * Schedules a notification if the user is inactive for more than 1 day
+ */
+export async function scheduleInactivityReminder() {
+  // Cancel any existing inactivity reminder
+  await Notifications.cancelScheduledNotificationAsync("inactivity-reminder");
+
+  const triggerDate = new Date();
+  triggerDate.setHours(triggerDate.getHours() + 24);
+
+  // Schedule a new one for 24 hours from now
+  await Notifications.scheduleNotificationAsync({
+    identifier: "inactivity-reminder",
+    content: {
+      title: "iHdratei", // Uses app name
+      body: t("notifications.inactivityBody"),
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date: triggerDate,
+      channelId: "general",
+    },
+  });
+}

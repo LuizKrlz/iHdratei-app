@@ -84,7 +84,13 @@ export default function History() {
       const dayGoal = unit === "oz" ? mlToOz(dayGoalMl) : dayGoalMl;
       const percentage =
         dayGoal > 0 ? Math.min(100, (total / dayGoal) * 100) : 0;
-      return { date, key, total, percentage, dayName: getShortDayNameLocalized(date) };
+      return {
+        date,
+        key,
+        total,
+        percentage,
+        dayName: getShortDayNameLocalized(date),
+      };
     });
   }, [weekDates, weekLogs, goalMl, unit, todayKey]);
 
@@ -131,7 +137,7 @@ export default function History() {
         const percentage =
           dayGoal > 0 ? Math.min(100, (total / dayGoal) * 100) : 0;
         return { date, key, total, percentage, day: date.getDate() };
-      })
+      }),
     );
   }, [monthCalendarGrid, monthLogs, goalMl, unit, todayKey]);
 
@@ -166,7 +172,7 @@ export default function History() {
   const recentLogsStartDate = useMemo(() => getDaysAgo(6), []);
   const { logs: recentLogsData } = useGetAggregatedLogsByDate(
     recentLogsStartDate,
-    today
+    today,
   );
 
   const recentLogs = useMemo(() => {
@@ -211,11 +217,7 @@ export default function History() {
 
   return (
     <Container>
-      <ScrollView
-        className="flex-1"
-        showsVerticalScrollIndicator={false}
-        contentContainerClassName="pb-8"
-      >
+      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         <View className="flex items-center px-4 py-4 pt-6 justify-center sticky top-0 z-20 bg-background-light/95 dark:bg-background-dark/95">
           <Text className="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em]">
             {t("history.title")}

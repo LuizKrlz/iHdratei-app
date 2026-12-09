@@ -1,7 +1,6 @@
 import { AnimatedIconWithCircles } from "@/components/onboarding/animated-icon-with-circles";
 import { AnimatedLightLeakCircle } from "@/components/onboarding/animated-light-leak-circle";
 import { ProgressIndicators } from "@/components/onboarding/progress-indicators";
-import { ToggleSwitch } from "@/components/toggle-switch";
 import { useI18n } from "@/contexts/i18n-context";
 import { useOnboarding } from "@/contexts/onboarding-context";
 import { useReminderSettings } from "@/hooks/use-reminder-settings";
@@ -103,11 +102,11 @@ export default function OnboardingReminders() {
           withTiming(-6, { duration: 60 }),
           withTiming(6, { duration: 60 }),
           withTiming(0, { duration: 100 }),
-          withTiming(0, { duration: 2000 }) // Pause before repeating
+          withTiming(0, { duration: 2000 }), // Pause before repeating
         ),
         -1, // Infinite repeat
-        false
-      )
+        false,
+      ),
     );
   }, [
     bellRotation,
@@ -130,7 +129,7 @@ export default function OnboardingReminders() {
         Alert.alert(
           t("notifications.permissionRequired"),
           t("notifications.enableNotificationsMessage"),
-          [{ text: t("common.ok") }]
+          [{ text: t("common.ok") }],
         );
         setRemindersEnabled(false);
         return;
@@ -144,14 +143,14 @@ export default function OnboardingReminders() {
         newValue,
         DEFAULT_FREQUENCY,
         DEFAULT_WAKE_UP_TIME,
-        DEFAULT_BED_TIME
+        DEFAULT_BED_TIME,
       );
       await setChannelNotification();
     } catch (error) {
       console.error("Error saving reminder settings:", error);
       Alert.alert(
         t("settings.error"),
-        t("notifications.failedToSaveReminders")
+        t("notifications.failedToSaveReminders"),
       );
     } finally {
       setIsSaving(false);
@@ -167,7 +166,7 @@ export default function OnboardingReminders() {
           remindersEnabled,
           DEFAULT_FREQUENCY,
           DEFAULT_WAKE_UP_TIME,
-          DEFAULT_BED_TIME
+          DEFAULT_BED_TIME,
         );
       } catch (error) {
         console.error("Error saving reminder settings:", error);
@@ -200,15 +199,13 @@ export default function OnboardingReminders() {
       />
 
       <View
-        className={`relative flex-1 w-full flex-col overflow-hidden ${
-          colorScheme === "dark" ? "bg-deep-blue" : "bg-background-light"
-        }`}
+        className={`relative flex-1 w-full flex-col overflow-hidden bg-background-light dark:bg-deep-blue `}
       >
         <SafeAreaView edges={["top"]} />
         {/* Light Leak Effects - Top Left */}
         <View className="absolute top-0 left-0 w-96 h-96" pointerEvents="none">
           <AnimatedLightLeakCircle
-            size="w-full h-full"
+            size="w-3/4 h-3/4 md:w-full md:h-full"
             finalTranslateX={-100}
             finalTranslateY={-100}
             backgroundColor={
@@ -219,7 +216,7 @@ export default function OnboardingReminders() {
             delay={0}
           />
           <AnimatedLightLeakCircle
-            size="w-3/4 h-3/4"
+            size="w-2/4 h-2/4 md:w-3/4 md:h-3/4"
             finalTranslateX={-75}
             finalTranslateY={-75}
             backgroundColor={
@@ -237,7 +234,7 @@ export default function OnboardingReminders() {
           pointerEvents="none"
         >
           <AnimatedLightLeakCircle
-            size="w-full h-full"
+            size="w-3/4 h-3/4 md:w-full md:h-full"
             finalTranslateX={80}
             finalTranslateY={80}
             backgroundColor={
@@ -259,7 +256,7 @@ export default function OnboardingReminders() {
             >
               <MaterialIcons
                 name="arrow-back-ios"
-                size={24}
+                size={25}
                 color={
                   colorScheme === "dark"
                     ? "rgba(255, 255, 255, 0.6)"
@@ -277,7 +274,7 @@ export default function OnboardingReminders() {
           </View>
 
           {/* Progress Indicators */}
-          <ProgressIndicators currentStep={3} totalSteps={3} />
+          <ProgressIndicators currentStep={3} totalSteps={3} paddingY={0} />
         </View>
 
         {/* Main Content */}
@@ -289,16 +286,16 @@ export default function OnboardingReminders() {
               size: 75,
               color: colors.primary,
             }}
-            containerHeight={280}
+            containerHeight={230}
             iconSize={75}
-            mainContainerSize={224}
+            mainContainerSize={204}
             iconAnimation={bellAnimatedStyle}
           />
 
           {/* Title */}
           <Animated.View style={titleAnimatedStyle}>
             <Text
-              className="text-slate-900 dark:text-white tracking-tight text-[32px] font-bold leading-tight text-center pb-4"
+              className="text-slate-900 dark:text-white tracking-tight text-2xl md:text-[32px] font-bold leading-tight text-center pb-4"
               style={styles.title}
             >
               {t("onboarding.reminders.title")}
@@ -308,58 +305,12 @@ export default function OnboardingReminders() {
           {/* Description */}
           <Animated.View style={descriptionAnimatedStyle}>
             <Text
-              className="text-slate-600 dark:text-white/60 text-[17px] font-normal leading-relaxed text-center px-2 mb-12"
+              className="text-slate-600 dark:text-white/60 text-base md:text-[17px] font-normal leading-relaxed text-center px-2 mb-12"
               style={{ fontFamily: "Lexend-Regular" }}
             >
               {t("onboarding.reminders.description")}
             </Text>
           </Animated.View>
-
-          {/* Smart Reminders Toggle Card */}
-          <View className="w-full">
-            <View
-              className={`w-full rounded-[24px] p-6 border ${
-                colorScheme === "dark"
-                  ? "bg-surface-blue border-primary/30"
-                  : "bg-surface-light border-slate-200"
-              }`}
-              style={styles.toggleCard}
-            >
-              <View className="flex flex-row items-start">
-                <View
-                  className="size-12 rounded-2xl flex items-center justify-center"
-                  style={{ backgroundColor: `${colors.primary}1A` }}
-                >
-                  <MaterialIcons
-                    name="water-drop"
-                    size={32}
-                    color={colors.primary}
-                  />
-                </View>
-                <View className="flex flex-col flex-1 ml-4">
-                  <View className="flex flex-row items-center justify-between">
-                    <Text
-                      className="text-slate-900 dark:text-white font-semibold text-[18px]"
-                      style={{ fontFamily: "Lexend-SemiBold" }}
-                    >
-                      {t("onboarding.reminders.smartReminders")}
-                    </Text>
-                    <ToggleSwitch
-                      value={remindersEnabled}
-                      onValueChange={handleToggle}
-                      disabled={isSaving}
-                    />
-                  </View>
-                  <Text
-                    className="text-slate-600 dark:text-white/40 text-[14px] mt-1"
-                    style={{ fontFamily: "Lexend-Regular" }}
-                  >
-                    {t("onboarding.reminders.basedOnActivity")}
-                  </Text>
-                </View>
-              </View>
-            </View>
-          </View>
         </View>
 
         {/* Footer Section */}
@@ -367,28 +318,17 @@ export default function OnboardingReminders() {
           <Pressable
             onPress={handleGetStarted}
             disabled={isSaving}
-            className="w-full bg-primary rounded-2xl flex items-center justify-center h-16 active:scale-[0.98]"
+            className="w-full bg-primary rounded-2xl flex items-center justify-center h-12 active:scale-[0.98]"
             style={styles.getStartedButton}
           >
-            <Text
-              className="text-deep-blue font-bold text-[19px]"
-              style={{ fontFamily: "Lexend-Bold" }}
-            >
+            <Text className="text-deep-blue font-bold text-lg">
               {t("onboarding.reminders.enableNotifications")}
             </Text>
           </Pressable>
 
-          <Text
-            className="text-center text-slate-500 dark:text-white/30 text-xs mt-6 px-8 leading-normal"
-            style={{ fontFamily: "Lexend-Regular" }}
-          >
+          <Text className="text-center text-slate-500 dark:text-white/30 text-xs mt-6 px-8 leading-normal font-normal">
             {t("onboarding.reminders.personalizeLater")}
           </Text>
-
-          {/* Bottom Divider */}
-          <View className="flex justify-center pt-2">
-            <View className="w-32 h-1.5 bg-slate-300 dark:bg-white/20 rounded-full" />
-          </View>
         </View>
       </View>
     </View>
@@ -396,15 +336,6 @@ export default function OnboardingReminders() {
 }
 
 const styles = StyleSheet.create({
-  lightLeakTopLeft1: {
-    // Transform and backgroundColor are now handled by AnimatedLightLeakCircle component
-  },
-  lightLeakTopLeft2: {
-    // Transform and backgroundColor are now handled by AnimatedLightLeakCircle component
-  },
-  lightLeakBottomRight1: {
-    // Transform and backgroundColor are now handled by AnimatedLightLeakCircle component
-  },
   title: {
     fontFamily: "Lexend-Bold",
     ...Platform.select({

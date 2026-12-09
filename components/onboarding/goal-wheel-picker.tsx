@@ -1,7 +1,7 @@
 import { colors } from "@/theme/constants";
 import WheelPicker from "@quidone/react-native-wheel-picker";
 import React, { useMemo } from "react";
-import { Platform, StyleSheet, Text, useColorScheme, View } from "react-native";
+import { StyleSheet, Text, useColorScheme, View } from "react-native";
 
 type GoalWheelPickerProps = {
   value: number; // current value in ml
@@ -11,7 +11,7 @@ type GoalWheelPickerProps = {
   step?: number; // default 50
 };
 
-const ITEM_HEIGHT = 70;
+const ITEM_HEIGHT = 30;
 const VISIBLE_ITEMS = 5; // Show more items for wheel effect
 const CONTAINER_HEIGHT = ITEM_HEIGHT * VISIBLE_ITEMS; // 350px
 
@@ -52,16 +52,8 @@ export function GoalWheelPicker({
 
     if (isSelected) {
       return (
-        <View className="flex items-baseline gap-2 justify-center flex-row">
-          <Text
-            style={[
-              styles.selectedValue,
-              {
-                color: colors.primary,
-                fontSize: 56,
-              },
-            ]}
-          >
+        <View className="flex flex-row items-baseline gap-2 justify-center ">
+          <Text className="text-[36px] text-primary font-bold">
             {item.value.toLocaleString("en-US")}
           </Text>
           <View
@@ -71,10 +63,7 @@ export function GoalWheelPicker({
               borderColor: `${colors.primary}4D`, // 30% opacity
             }}
           >
-            <Text
-              className="text-primary font-bold text-base uppercase tracking-widest"
-              style={{ fontFamily: "Lexend-Bold" }}
-            >
+            <Text className="text-primary font-bold text-base uppercase tracking-widest">
               ml
             </Text>
           </View>
@@ -83,17 +72,7 @@ export function GoalWheelPicker({
     }
 
     return (
-      <Text
-        style={[
-          styles.valueText,
-          {
-            color:
-              colorScheme === "dark"
-                ? "rgba(255, 255, 255, 0.1)"
-                : "rgba(0, 0, 0, 0.15)",
-          },
-        ]}
-      >
+      <Text className="text-black/15 font-medium text-center text-xl dark:text-white/10">
         {item.label}
       </Text>
     );
@@ -113,7 +92,7 @@ export function GoalWheelPicker({
       >
         <View
           style={{
-            height: ITEM_HEIGHT,
+            height: ITEM_HEIGHT + 20,
             borderTopWidth: 1,
             borderBottomWidth: 1,
             borderColor:
@@ -137,8 +116,8 @@ export function GoalWheelPicker({
         style={[
           styles.backgroundGlow,
           {
-            width: CONTAINER_HEIGHT,
-            height: CONTAINER_HEIGHT,
+            width: CONTAINER_HEIGHT + 30,
+            height: CONTAINER_HEIGHT + 30,
             zIndex: 0,
             alignSelf: "center",
             backgroundColor:
@@ -169,7 +148,6 @@ export function GoalWheelPicker({
                 : "rgba(0, 0, 0, 0.15)",
           },
         ]}
-        overlayItemStyle={styles.overlayItem}
         style={[styles.picker, { zIndex: 1 }]}
       />
     </View>
@@ -199,12 +177,5 @@ const styles = StyleSheet.create({
     fontFamily: "Lexend-Medium",
     textAlign: "center",
     fontSize: 20,
-  },
-  selectedValue: {
-    fontFamily: "Lexend-Bold",
-    textAlign: "center",
-  },
-  overlayItem: {
-    // Style for item in overlay (center)
   },
 });

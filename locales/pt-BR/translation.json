@@ -120,7 +120,8 @@
     "permissionRequired": "Permissão Necessária",
     "enableNotificationsMessage": "Por favor, ative as notificações nas configurações do dispositivo para receber lembretes.",
     "failedToSchedule": "Falha ao agendar notificações. Por favor, tente novamente.",
-    "failedToSaveReminders": "Falha ao salvar configurações de lembretes. Por favor, tente novamente."
+    "failedToSaveReminders": "Falha ao salvar configurações de lembretes. Por favor, tente novamente.",
+    "inactivityBody": "As plantas aqui do escritório estão mais hidratadas que você. Beba água."
   },
   "common": {
     "ok": "OK",

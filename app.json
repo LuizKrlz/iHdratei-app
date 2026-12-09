@@ -2,7 +2,7 @@
   "expo": {
     "name": "ihdratei",
     "slug": "ihdratei",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "ihdratei",
@@ -11,7 +11,10 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.luiz.correa.dev.ihdratei",
-      "icon": "./assets/icon2.icon"
+      "icon": "./assets/icon2.icon",
+      "infoPlist": {
+        "CFBundleLocalizations": ["en", "pt", "en", "pt"]
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -70,6 +73,12 @@
       "eas": {
         "projectId": "2b30d43a-551e-4b8c-a1b1-d264b3687312"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/2b30d43a-551e-4b8c-a1b1-d264b3687312"
     }
   }
 }

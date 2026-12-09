@@ -120,7 +120,8 @@
     "permissionRequired": "Permission Required",
     "enableNotificationsMessage": "Please enable notifications in your device settings to receive reminders.",
     "failedToSchedule": "Failed to schedule notifications. Please try again.",
-    "failedToSaveReminders": "Failed to save reminder settings. Please try again."
+    "failedToSaveReminders": "Failed to save reminder settings. Please try again.",
+    "inactivityBody": "The plants here in the office are more hydrated than you are. Drink water."
   },
   "common": {
     "ok": "OK",

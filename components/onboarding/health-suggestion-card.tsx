@@ -1,5 +1,5 @@
-import { colors } from "@/theme/constants";
 import { useI18n } from "@/contexts/i18n-context";
+import { colors } from "@/theme/constants";
 import { MaterialIcons } from "@expo/vector-icons";
 import {
   Platform,
@@ -25,21 +25,17 @@ export function HealthSuggestionCard({
   return (
     <Pressable
       onPress={onApply}
-      className={`mt-12 p-5 rounded-2xl flex items-center gap-5 flex-row border ${
-        colorScheme === "dark"
-          ? "bg-surface-blue border-white/10"
-          : "bg-surface-light border-slate-200"
-      }`}
+      className={`mt-12 p-2 rounded-2xl flex items-center gap-5 flex-row border bg-surface-light border-slate-200 dark:bg-surface-blue dark:border-white/10`}
       style={styles.card}
     >
       {/* Icon */}
       <View
-        className="size-12 rounded-2xl flex items-center justify-center"
+        className="size-10 rounded-2xl flex items-center justify-center"
         style={{ backgroundColor: `${colors.primary}1A` }} // 10% opacity
       >
         <MaterialIcons
           name="verified"
-          size={28}
+          size={22}
           color={colors.primary}
           style={{ fontVariationSettings: "'FILL' 0" }}
         />
@@ -48,16 +44,17 @@ export function HealthSuggestionCard({
       {/* Content */}
       <View className="flex-1">
         <Text
-          className="text-slate-500 dark:text-white/40 text-[10px] uppercase tracking-[0.15em] font-bold mb-1"
+          className="text-slate-500 dark:text-white/40 text-[8px] md:text-[10px] uppercase tracking-[0.15em] font-bold mb-1"
           style={{ fontFamily: "Lexend-Bold" }}
         >
           {t("onboarding.goal.healthSuggestion")}
         </Text>
         <Text
-          className="text-slate-900 dark:text-white text-lg font-semibold"
+          className="text-slate-900 dark:text-white text-base md:text-lg font-semibold"
           style={{ fontFamily: "Lexend-SemiBold" }}
         >
-          {recommendedValue.toLocaleString("en-US")} {t("onboarding.goal.mlPerDay")}
+          {recommendedValue.toLocaleString("en-US")}{" "}
+          {t("onboarding.goal.mlPerDay")}
         </Text>
       </View>
 
@@ -87,7 +84,7 @@ const styles = StyleSheet.create({
         shadowRadius: 30,
       },
       android: {
-        elevation: 8,
+        elevation: 5,
       },
     }),
   },

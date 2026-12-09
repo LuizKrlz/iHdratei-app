@@ -2,10 +2,10 @@ import { AnimatedLightLeakCircle } from "@/components/onboarding/animated-light-
 import { GoalWheelPicker } from "@/components/onboarding/goal-wheel-picker";
 import { HealthSuggestionCard } from "@/components/onboarding/health-suggestion-card";
 import { ProgressIndicators } from "@/components/onboarding/progress-indicators";
+import { useI18n } from "@/contexts/i18n-context";
 import { useGetSettings } from "@/hooks/use-get-settings";
 import { useUpdateSettings } from "@/hooks/use-update-settings";
 import { colors } from "@/theme/constants";
-import { useI18n } from "@/contexts/i18n-context";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -145,7 +145,7 @@ export default function OnboardingGoal() {
         {/* Light Leak Effects - Top Left */}
         <View className="absolute top-0 left-0 w-96 h-96" pointerEvents="none">
           <AnimatedLightLeakCircle
-            size="w-full h-full"
+            size="w-3/4 h-3/4 md:w-full md:h-full"
             finalTranslateX={-100}
             finalTranslateY={-100}
             backgroundColor={
@@ -156,7 +156,7 @@ export default function OnboardingGoal() {
             delay={0}
           />
           <AnimatedLightLeakCircle
-            size="w-3/4 h-3/4"
+            size="w-2/4 h-2/4 md:w-3/4 md:h-3/4"
             finalTranslateX={-75}
             finalTranslateY={-75}
             backgroundColor={
@@ -196,7 +196,7 @@ export default function OnboardingGoal() {
             >
               <MaterialIcons
                 name="arrow-back-ios"
-                size={28}
+                size={25}
                 color={
                   colorScheme === "dark"
                     ? "rgba(255, 255, 255, 0.8)"
@@ -220,10 +220,10 @@ export default function OnboardingGoal() {
         {/* Content Section */}
         <View className="flex-1 flex flex-col px-8 relative z-10">
           {/* Title and Description */}
-          <View className="pt-6 pb-4">
+          <View className="pt-4 md:pt-6 pb-4">
             <Animated.View style={titleAnimatedStyle}>
               <Text
-                className="text-slate-900 dark:text-white tracking-tight text-[32px] font-bold leading-tight text-center"
+                className="text-slate-900 dark:text-white tracking-tight text-2xl md:text-[32px] font-bold leading-tight text-center"
                 style={styles.title}
               >
                 {t("onboarding.goal.title")}
@@ -263,7 +263,7 @@ export default function OnboardingGoal() {
           <Pressable
             onPress={handleContinue}
             disabled={isPending}
-            className="w-full bg-primary rounded-2xl flex items-center justify-center h-16 active:scale-95 flex-row gap-2"
+            className="w-full bg-primary rounded-2xl flex items-center justify-center h-12 md:h-16 active:scale-95 flex-row gap-2"
             style={styles.continueButton}
           >
             <Text
@@ -286,17 +286,12 @@ export default function OnboardingGoal() {
             className="w-full py-2"
           >
             <Text
-              className="text-slate-600 dark:text-white/40 font-medium text-sm tracking-wide text-center"
+              className="text-slate-600 dark:text-white/40 font-medium text-xs md:text-sm tracking-wide text-center"
               style={{ fontFamily: "Lexend-Medium" }}
             >
               {t("onboarding.goal.decideLater")}
             </Text>
           </Pressable>
-
-          {/* Bottom Divider */}
-          <View className="flex justify-center pt-2">
-            <View className="h-1.5 w-32 rounded-full bg-slate-300 dark:bg-white/20" />
-          </View>
         </View>
       </View>
     </View>

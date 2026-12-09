@@ -95,14 +95,14 @@ export default function Onboarding() {
         {/* Light Leak Effects - Top Left */}
         <View className="absolute top-0 left-0 w-96 h-96" pointerEvents="none">
           <AnimatedLightLeakCircle
-            size="w-full h-full"
+            size="w-3/4 h-3/4 md:w-full md:h-full"
             finalTranslateX={-100}
             finalTranslateY={-100}
             backgroundColor={`${colors.primary}26`}
             delay={0}
           />
           <AnimatedLightLeakCircle
-            size="w-3/4 h-3/4"
+            size="w-2/4 h-2/4 md:w-3/4 md:h-3/4"
             finalTranslateX={-75}
             finalTranslateY={-75}
             backgroundColor={`${colors.primary}1F`}
@@ -123,7 +123,7 @@ export default function Onboarding() {
           pointerEvents="none"
         >
           <AnimatedLightLeakCircle
-            size="w-full h-full"
+            size="w-3/4 h-3/4 md:w-full md:h-full"
             finalTranslateX={80}
             finalTranslateY={80}
             backgroundColor={`${colors.primary}1A`}
@@ -131,7 +131,7 @@ export default function Onboarding() {
             position="bottom-right"
           />
           <AnimatedLightLeakCircle
-            size="w-3/4 h-3/4"
+            size="w-2/4 h-2/4 md:w-3/4 md:h-3/4"
             finalTranslateX={60}
             finalTranslateY={60}
             backgroundColor={`${colors.primary}14`}
@@ -150,15 +150,19 @@ export default function Onboarding() {
               color: colors.primary,
             }}
             containerHeight={300}
-            iconSize={130}
+            // containerHeight={250}
+            iconSize={80}
             mainContainerSize={208}
             showDecorativeDots={true}
           />
 
           {/* Welcome Text */}
-          <Animated.View className="px-8 mt-10" style={titleAnimatedStyle}>
+          <Animated.View
+            className="px-8 mt-4 md:mt-10"
+            style={titleAnimatedStyle}
+          >
             <Text
-              className="text-slate-900 dark:text-white tracking-tight text-[36px] font-bold leading-tight text-center"
+              className="text-slate-900 dark:text-white tracking-tight text-2xl md:text-[36px] font-bold leading-tight text-center"
               style={styles.neonText}
             >
               {t("onboarding.welcome.title")}
@@ -171,7 +175,7 @@ export default function Onboarding() {
             style={descriptionAnimatedStyle}
           >
             <Text
-              className="text-lg leading-relaxed text-center text-slate-600 dark:text-white/50"
+              className="text-base md:text-lg leading-relaxed text-center text-slate-600 dark:text-white/50"
               style={{
                 fontFamily: "Lexend-Light",
               }}
@@ -189,7 +193,7 @@ export default function Onboarding() {
           {/* Get Started Button */}
           <Pressable
             onPress={handleGetStarted}
-            className="w-full bg-primary rounded-2xl flex items-center justify-center h-16 active:scale-[0.97]"
+            className="w-full bg-primary rounded-2xl flex items-center justify-center h-12 md:h-16 active:scale-[0.97]"
             style={styles.getStartedButton}
           >
             <Text

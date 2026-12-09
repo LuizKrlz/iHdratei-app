@@ -10,6 +10,9 @@ const STORAGE_KEYS = {
   INTAKE_HISTORY: "@water_tracker:intake_history",
   ONBOARDING_COMPLETE: "@water_tracker:onboarding_complete",
   DEVICE_ID: "@water_tracker:device_id",
+  FIRST_LAUNCH_DATE: "@water_tracker:first_launch_date",
+  HAS_REQUESTED_REVIEW: "@water_tracker:has_requested_review",
+  LAST_INTAKE_DATE: "@water_tracker:last_intake_date",
 } as const;
 
 export const storage = {
@@ -110,5 +113,49 @@ export const storage = {
 
   async setDeviceId(id: string): Promise<void> {
     await AsyncStorage.setItem(STORAGE_KEYS.DEVICE_ID, id);
+  },
+
+  // First Launch Date
+  async getFirstLaunchDate(): Promise<number> {
+    const value = await AsyncStorage.getItem(STORAGE_KEYS.FIRST_LAUNCH_DATE);
+    if (!value) {
+      const now = Date.now();
+      await AsyncStorage.setItem(
+        STORAGE_KEYS.FIRST_LAUNCH_DATE,
+        now.toString()
+      );
+      return now;
+    }
+    return parseInt(value, 10);
+  },
+
+  async setFirstLaunchDate(date: number): Promise<void> {
+    await AsyncStorage.setItem(
+      STORAGE_KEYS.FIRST_LAUNCH_DATE,
+      date.toString()
+    );
+  },
+
+  // Review Request
+  async getHasRequestedReview(): Promise<boolean> {
+    const value = await AsyncStorage.getItem(STORAGE_KEYS.HAS_REQUESTED_REVIEW);
+    return value === "true";
+  },
+
+  async setHasRequestedReview(requested: boolean): Promise<void> {
+    await AsyncStorage.setItem(
+      STORAGE_KEYS.HAS_REQUESTED_REVIEW,
+      requested.toString()
+    );
+  },
+
+  // Last Intake Date
+  async getLastIntakeDate(): Promise<number | null> {
+    const value = await AsyncStorage.getItem(STORAGE_KEYS.LAST_INTAKE_DATE);
+    return value ? parseInt(value, 10) : null;
+  },
+
+  async setLastIntakeDate(date: number): Promise<void> {
+    await AsyncStorage.setItem(STORAGE_KEYS.LAST_INTAKE_DATE, date.toString());
   },
 };

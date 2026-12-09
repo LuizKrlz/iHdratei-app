@@ -1,4 +1,7 @@
 import * as schema from "@/db/schema";
+import { scheduleInactivityReminder } from "@/utils/notification-scheduler";
+import { storage } from "@/utils/storage";
+import { checkAndRequestReview } from "@/utils/store-review";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import { useSQLiteContext } from "expo-sqlite";
@@ -38,11 +41,20 @@ export function useAddRegisterInDay() {
         return registerId;
       });
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       // Invalidate all register log queries to trigger refetch
       queryClient.invalidateQueries({ queryKey: ["register-logs"] });
       // Invalidate today-goal query to trigger refetch (in case this is the first register of the day)
       queryClient.invalidateQueries({ queryKey: ["today-goal"] });
+
+      // Update last intake date
+      await storage.setLastIntakeDate(Date.now());
+
+      // Schedule inactivity reminder if user doesn't return for more than 1 day
+      await scheduleInactivityReminder();
+
+      // Check if we should ask for a store review
+      await checkAndRequestReview();
     },
   });
 
