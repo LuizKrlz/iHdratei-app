@@ -74,6 +74,14 @@
             ]
           }
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "-dontwarn com.google.firebase.ktx.Firebase"
+          }
+        }
       ]
     ],
     "experiments": {
