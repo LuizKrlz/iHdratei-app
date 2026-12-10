@@ -14,7 +14,7 @@ import { useGetTodayGoal } from "@/hooks/use-get-today-goal";
 import { useGetTodayRegisterLogs } from "@/hooks/use-get-today-register-logs";
 import { useGoalCompletionNotifications } from "@/hooks/use-goal-completion-notifications";
 import { mlToOz, ozToMl } from "@/utils/formatting";
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { Platform, StatusBar, Text, useColorScheme, View } from "react-native";
 
 const quickAddAmountsMl = [250, 350, 500];
@@ -65,7 +65,9 @@ export default function DailyTracker() {
   const isAndroid = Platform.OS === "android";
 
   return (
-    <Container>
+    <Container
+      className={Platform.OS === "ios" ? "pb-safe-offset-16" : undefined}
+    >
       <StatusBar
         barStyle={
           isAndroid

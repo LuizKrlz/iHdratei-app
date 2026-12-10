@@ -233,7 +233,9 @@ export default function Settings() {
         {/* Bottom Action Bar */}
         <View className="w-full max-w-lg mx-auto flex-col items-center gap-4 pt-4">
           <Pressable
-            onPress={handleSubmit(onSubmit)}
+            onPress={() => {
+              void handleSubmit(onSubmit)();
+            }}
             className="w-full bg-primary text-white font-bold py-4 rounded-xl shadow-lg active:scale-[0.98] flex-row items-center justify-center gap-2"
             style={{ shadowColor: "#2badee", shadowOpacity: 0.25 }}
           >
@@ -269,7 +271,7 @@ export default function Settings() {
 
               {/* Dev Mode: Debug Notifications Screen */}
               <Pressable
-                onPress={() => router.push("/(tabs)/debug-notifications")}
+                onPress={() => router.push("/debug-notifications")}
                 className="w-full bg-purple-500/10 dark:bg-purple-500/20 border border-purple-500/30 text-purple-500 font-bold py-3 rounded-xl active:scale-[0.98] flex-row items-center justify-center gap-2"
               >
                 <MaterialIcons name="bug-report" size={18} color="#a855f7" />
