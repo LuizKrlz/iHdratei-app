@@ -1,7 +1,13 @@
 import { colors } from "@/theme/constants";
 import { MaterialIcons } from "@expo/vector-icons";
 import { ReactNode, useEffect } from "react";
-import { Platform, StyleSheet, useColorScheme, View } from "react-native";
+import {
+  Platform,
+  StyleSheet,
+  useColorScheme,
+  View,
+  type ViewStyle,
+} from "react-native";
 import Animated, {
   AnimatedStyle,
   Easing,
@@ -15,7 +21,7 @@ type IconConfig = {
   name: keyof typeof MaterialIcons.glyphMap;
   size: number;
   color?: string;
-  style?: AnimatedStyle;
+  style?: AnimatedStyle<ViewStyle>;
 };
 
 interface AnimatedIconWithCirclesProps {
@@ -24,7 +30,7 @@ interface AnimatedIconWithCirclesProps {
   iconSize?: number;
   mainContainerSize?: number;
   showDecorativeDots?: boolean;
-  iconAnimation?: AnimatedStyle;
+  iconAnimation?: AnimatedStyle<ViewStyle>;
 }
 
 export function AnimatedIconWithCircles({
@@ -141,7 +147,9 @@ export function AnimatedIconWithCircles({
         />
       );
       return iconAnimation ? (
-        <Animated.View style={iconAnimation as any}>
+        <Animated.View
+          style={[{ backgroundColor: "transparent" }, iconAnimation as any]}
+        >
           {iconElement}
         </Animated.View>
       ) : (
@@ -335,12 +343,12 @@ const styles = StyleSheet.create({
     }),
   },
   icon: {
+    backgroundColor: "transparent",
     ...Platform.select({
       ios: {
-        shadowColor: colors.primary,
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.8,
-        shadowRadius: 15,
+        textShadowColor: `${colors.primary}CC`,
+        textShadowOffset: { width: 0, height: 0 },
+        textShadowRadius: 12,
       },
     }),
   },
