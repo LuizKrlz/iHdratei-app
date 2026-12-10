@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { getLocale, setLocale as setI18nLocale, t } from "@/i18n";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { ensureStorageReady } from "@/utils/storage";
+import AsyncStorage from "expo-sqlite/kv-store";
 
 const LOCALE_STORAGE_KEY = "@ihdratei:locale";
 
@@ -28,6 +29,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const loadSavedLocale = async () => {
       try {
+        await ensureStorageReady();
         const savedLocale = await AsyncStorage.getItem(LOCALE_STORAGE_KEY);
         if (savedLocale && (savedLocale === "en" || savedLocale === "pt-BR")) {
           setI18nLocale(savedLocale);
@@ -45,6 +47,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     try {
       setI18nLocale(newLocale);
       setLocaleState(newLocale);
+      await ensureStorageReady();
       await AsyncStorage.setItem(LOCALE_STORAGE_KEY, newLocale);
     } catch (error) {
       console.error("Error saving locale:", error);
