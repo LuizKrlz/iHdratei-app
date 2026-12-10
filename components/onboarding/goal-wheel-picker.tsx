@@ -11,9 +11,10 @@ type GoalWheelPickerProps = {
   step?: number; // default 50
 };
 
-const ITEM_HEIGHT = 30;
-const VISIBLE_ITEMS = 5; // Show more items for wheel effect
-const CONTAINER_HEIGHT = ITEM_HEIGHT * VISIBLE_ITEMS; // 350px
+const ITEM_HEIGHT = 56;
+const VISIBLE_ITEMS = 5;
+const SELECTED_FONT_SIZE = 36;
+const UNIT_BADGE_HEIGHT = 28;
 
 type PickerItem = {
   value: number;
@@ -52,54 +53,40 @@ export function GoalWheelPicker({
 
     if (isSelected) {
       return (
-        <View className="flex flex-row items-baseline gap-2 justify-center ">
-          <Text className="text-[36px] text-primary font-bold">
+        <View style={styles.selectedRow}>
+          <Text style={styles.selectedValue}>
             {item.value.toLocaleString("en-US")}
           </Text>
-          <View
-            className="border px-2 py-0.5 rounded-lg"
-            style={{
-              backgroundColor: `${colors.primary}33`, // 20% opacity
-              borderColor: `${colors.primary}4D`, // 30% opacity
-            }}
-          >
-            <Text className="text-primary font-bold text-base uppercase tracking-widest">
-              ml
-            </Text>
+          <View style={styles.unitBadge}>
+            <Text style={styles.unitLabel}>ML</Text>
           </View>
         </View>
       );
     }
 
     return (
-      <Text className="text-black/15 font-medium text-center text-xl dark:text-white/10">
+      <Text
+        className="text-black/15 font-medium text-center text-xl dark:text-white/10"
+        style={styles.idleValue}
+      >
         {item.label}
       </Text>
     );
   };
 
-  // Render overlay (selection lines)
   const renderOverlay = () => {
     return (
-      <View
-        className="absolute left-0 right-0 top-[93%] pointer-events-none z-10"
-        style={[
-          styles.selectionIndicator,
-          {
-            transform: [{ translateY: -CONTAINER_HEIGHT / 2 }],
-          },
-        ]}
-      >
+      <View pointerEvents="none" style={styles.overlay}>
         <View
-          style={{
-            height: ITEM_HEIGHT + 20,
-            borderTopWidth: 1,
-            borderBottomWidth: 1,
-            borderColor:
-              colorScheme === "dark"
-                ? "rgba(255, 255, 255, 0.05)"
-                : "rgba(0, 0, 0, 0.08)",
-          }}
+          style={[
+            styles.selectionBand,
+            {
+              borderColor:
+                colorScheme === "dark"
+                  ? "rgba(255, 255, 255, 0.05)"
+                  : "rgba(0, 0, 0, 0.08)",
+            },
+          ]}
         />
       </View>
     );
@@ -116,8 +103,8 @@ export function GoalWheelPicker({
         style={[
           styles.backgroundGlow,
           {
-            width: CONTAINER_HEIGHT + 30,
-            height: CONTAINER_HEIGHT + 30,
+            width: 220,
+            height: 220,
             zIndex: 0,
             alignSelf: "center",
             backgroundColor:
@@ -156,22 +143,65 @@ export function GoalWheelPicker({
 
 const styles = StyleSheet.create({
   container: {
-    height: CONTAINER_HEIGHT,
     width: "100%",
-    maxWidth: 400, // Limit max width to maintain proportion
+    maxWidth: 400,
     overflow: "hidden",
     alignSelf: "center",
   },
   backgroundGlow: {
-    pointerEvents: "none", // Don't block touches
-  },
-  selectionIndicator: {
-    height: CONTAINER_HEIGHT,
-    width: "100%",
+    pointerEvents: "none",
   },
   picker: {
-    flex: 1,
     width: "100%",
+  },
+  selectedRow: {
+    height: ITEM_HEIGHT,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  selectedValue: {
+    color: colors.primary,
+    fontFamily: "Lexend-Bold",
+    fontSize: SELECTED_FONT_SIZE,
+    lineHeight: 40,
+    includeFontPadding: false,
+    textAlignVertical: "center",
+  },
+  unitBadge: {
+    height: UNIT_BADGE_HEIGHT,
+    paddingHorizontal: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: `${colors.primary}33`,
+    borderColor: `${colors.primary}4D`,
+  },
+  unitLabel: {
+    color: colors.primary,
+    fontFamily: "Lexend-Bold",
+    fontSize: 14,
+    lineHeight: 16,
+    letterSpacing: 2,
+    includeFontPadding: false,
+    textAlignVertical: "center",
+  },
+  idleValue: {
+    height: ITEM_HEIGHT,
+    lineHeight: ITEM_HEIGHT,
+    fontFamily: "Lexend-Medium",
+    textAlign: "center",
+  },
+  overlay: {
+    ...StyleSheet.absoluteFill,
+    justifyContent: "center",
+  },
+  selectionBand: {
+    height: ITEM_HEIGHT,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
   },
   valueText: {
     fontFamily: "Lexend-Medium",

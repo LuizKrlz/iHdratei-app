@@ -21,6 +21,7 @@ export function useGetSettings() {
   const {
     data: settings,
     isLoading,
+    isPlaceholderData,
     error,
   } = useQuery({
     queryKey: ["settings"],
@@ -68,6 +69,7 @@ export function useGetSettings() {
     goal: finalSettings.goal,
     unit: finalSettings.unit,
     isLoading,
+    isPlaceholderData,
     error,
   };
 }

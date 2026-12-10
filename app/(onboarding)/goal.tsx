@@ -25,18 +25,29 @@ import Animated, {
   withDelay,
   withTiming,
 } from "react-native-reanimated";
-import { SafeAreaView } from "react-native-safe-area-context";
-
 const RECOMMENDED_GOAL = 2700; // ml
 const DEFAULT_GOAL = 2500; // ml
+const GOAL_MIN = 500;
+const GOAL_MAX = 5000;
+const GOAL_STEP = 50;
+
+function snapGoal(value: number) {
+  const snapped = Math.round(value / GOAL_STEP) * GOAL_STEP;
+  return Math.min(GOAL_MAX, Math.max(GOAL_MIN, snapped));
+}
 
 export default function OnboardingGoal() {
   const router = useRouter();
   const colorScheme = useColorScheme();
-  const { goal: currentGoal } = useGetSettings();
+  const {
+    goal: currentGoal,
+    isLoading: isSettingsLoading,
+    isPlaceholderData,
+  } = useGetSettings();
   const { updateSettings, isPending } = useUpdateSettings();
   const { t } = useI18n();
-  const [goalValue, setGoalValue] = useState(DEFAULT_GOAL);
+  const [goalValue, setGoalValue] = useState<number | null>(null);
+  const [pickerLaidOut, setPickerLaidOut] = useState(false);
 
   // Animation values for title and description
   const titleOpacity = useSharedValue(0);
@@ -59,12 +70,12 @@ export default function OnboardingGoal() {
     };
   });
 
-  // Carregar valor existente ou usar default
+  // Monta o seletor só com a meta já lida do banco. Se o valor chegar
+  // depois, o wheel usa o offset inicial errado e o item some do centro.
   useEffect(() => {
-    if (currentGoal && currentGoal > 0) {
-      setGoalValue(currentGoal);
-    }
-  }, [currentGoal]);
+    if (goalValue != null || isSettingsLoading || isPlaceholderData) return;
+    setGoalValue(snapGoal(currentGoal > 0 ? currentGoal : DEFAULT_GOAL));
+  }, [currentGoal, goalValue, isSettingsLoading, isPlaceholderData]);
 
   // Trigger animations on mount
   useEffect(() => {
@@ -100,6 +111,7 @@ export default function OnboardingGoal() {
   };
 
   const handleContinue = async () => {
+    if (goalValue == null) return;
     try {
       await updateSettings({
         goal: goalValue,
@@ -137,11 +149,10 @@ export default function OnboardingGoal() {
         }
       />
       <View
-        className={`relative flex-1 w-full flex-col overflow-hidden ${
+        className={`relative flex-1 w-full flex-col overflow-hidden pt-safe ${
           colorScheme === "dark" ? "bg-deep-blue" : "bg-background-light"
         }`}
       >
-        <SafeAreaView edges={["top"]} />
         {/* Light Leak Effects - Top Left */}
         <View className="absolute top-0 left-0 w-96 h-96" pointerEvents="none">
           <AnimatedLightLeakCircle
@@ -240,14 +251,21 @@ export default function OnboardingGoal() {
           </View>
 
           {/* Wheel Picker - Main View */}
-          <View className="flex-1 flex flex-col items-center justify-center py-8 relative">
-            <GoalWheelPicker
-              value={goalValue}
-              onValueChange={handleWheelValueChange}
-              min={500}
-              max={5000}
-              step={50}
-            />
+          <View
+            className="flex-1 flex flex-col items-center justify-center py-8 relative"
+            onLayout={() => setPickerLaidOut(true)}
+          >
+            {goalValue != null && pickerLaidOut ? (
+              <GoalWheelPicker
+                value={goalValue}
+                onValueChange={handleWheelValueChange}
+                min={GOAL_MIN}
+                max={GOAL_MAX}
+                step={GOAL_STEP}
+              />
+            ) : (
+              <View style={{ height: 220 }} />
+            )}
           </View>
 
           {/* Health Suggestion Card */}
@@ -262,7 +280,7 @@ export default function OnboardingGoal() {
           {/* Continue Button */}
           <Pressable
             onPress={handleContinue}
-            disabled={isPending}
+            disabled={isPending || goalValue == null}
             className="w-full bg-primary rounded-2xl flex items-center justify-center h-12 md:h-16 active:scale-95 flex-row gap-2"
             style={styles.continueButton}
           >
