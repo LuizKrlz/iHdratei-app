@@ -1,3 +1,14 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "uniwind";
+
+@theme {
+  --color-primary: #00d1ff;
+  --color-primary-dark: #00b8e6;
+  --color-deep-blue: #030816;
+  --color-surface-blue: #0c152e;
+  --color-background-light: #f6f7f8;
+  --color-background-dark: #030816;
+  --color-surface-dark: #0c152e;
+  --color-surface-light: #ffffff;
+  --radius-glass: 2.5rem;
+}

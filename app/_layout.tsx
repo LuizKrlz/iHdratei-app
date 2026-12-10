@@ -9,8 +9,9 @@ import { Stack, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { openDatabaseSync, SQLiteProvider } from "expo-sqlite";
 import { Suspense, useEffect, useMemo } from "react";
-import { ActivityIndicator } from "react-native";
-import { identifyDevice, vexo } from "vexo-analytics";
+import { ActivityIndicator, NativeModules } from "react-native";
+import { SafeAreaListener } from "react-native-safe-area-context";
+import { Uniwind } from "uniwind";
 
 import { NotificationInitializer } from "@/components/notification-initializer";
 import { I18nProvider } from "@/contexts/i18n-context";
@@ -21,8 +22,18 @@ import {
 import { ensureDeviceId } from "@/utils/device-id";
 import { storage } from "@/utils/storage";
 
+type VexoModule = {
+  vexo: (apiKey: string) => void;
+  identifyDevice: (deviceId: string) => void;
+};
+
+function loadVexo(): VexoModule | null {
+  if (!NativeModules.RNVexo) return null;
+  return require("vexo-analytics") as VexoModule;
+}
+
 if (process.env.EXPO_PUBLIC_VEXO_API && !__DEV__) {
-  vexo(process.env.EXPO_PUBLIC_VEXO_API);
+  loadVexo()?.vexo(process.env.EXPO_PUBLIC_VEXO_API);
 }
 
 export const DATABASE_NAME = "ihdratei";
@@ -83,9 +94,7 @@ export default function RootLayout() {
         // Pass device ID to Vexo if available
         // Vexo may use this for user identification
         if (process.env.EXPO_PUBLIC_VEXO_API && deviceId) {
-          // Vexo typically identifies users through the initialization
-          // The device ID will be available for tracking purposes
-          identifyDevice(deviceId);
+          loadVexo()?.identifyDevice(deviceId);
         }
 
         // Initialize first launch date if not already set
@@ -103,22 +112,28 @@ export default function RootLayout() {
   }
 
   return (
-    <Suspense fallback={<ActivityIndicator size="large" />}>
-      <QueryClientProvider client={queryClient}>
-        <SQLiteProvider
-          databaseName={DATABASE_NAME}
-          options={{ enableChangeListener: true }}
-          useSuspense
-        >
-          <I18nProvider>
-            <OnboardingProvider>
-              <NotificationInitializer />
-              <RootLayoutNav />
-            </OnboardingProvider>
-          </I18nProvider>
-        </SQLiteProvider>
-      </QueryClientProvider>
-    </Suspense>
+    <SafeAreaListener
+      onChange={({ insets }) => {
+        Uniwind.updateInsets(insets);
+      }}
+    >
+      <Suspense fallback={<ActivityIndicator size="large" />}>
+        <QueryClientProvider client={queryClient}>
+          <SQLiteProvider
+            databaseName={DATABASE_NAME}
+            options={{ enableChangeListener: true }}
+            useSuspense
+          >
+            <I18nProvider>
+              <OnboardingProvider>
+                <NotificationInitializer />
+                <RootLayoutNav />
+              </OnboardingProvider>
+            </I18nProvider>
+          </SQLiteProvider>
+        </QueryClientProvider>
+      </Suspense>
+    </SafeAreaListener>
   );
 }
 

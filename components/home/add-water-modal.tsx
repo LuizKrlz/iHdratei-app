@@ -22,9 +22,9 @@ type TAddWaterModalProps = {
   unit: "ml" | "oz";
 };
 
-// Schema will be created inside component to access translations
-
-type TFormData = z.infer<typeof schema>;
+type TFormData = {
+  amount: string;
+};
 
 export const AddWaterModal = forwardRef<TAddWaterModalRef, TAddWaterModalProps>(
   ({ onSubmit, unit }, ref) => {
@@ -114,7 +114,9 @@ export const AddWaterModal = forwardRef<TAddWaterModalRef, TAddWaterModalProps>(
                   </Text>
                 </Pressable>
                 <Pressable
-                  onPress={_onSubmit}
+                  onPress={() => {
+                    void _onSubmit();
+                  }}
                   className="flex-1 bg-primary py-3 rounded-xl items-center"
                 >
                   <Text className="text-white font-medium">{t("home.add")}</Text>
