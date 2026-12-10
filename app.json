@@ -2,18 +2,23 @@
   "expo": {
     "name": "ihdratei",
     "slug": "ihdratei",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "ihdratei",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.luiz.correa.dev.ihdratei",
       "icon": "./assets/icon2.icon",
       "infoPlist": {
-        "CFBundleLocalizations": ["en", "pt", "en", "pt"]
+        "CFBundleLocalizations": [
+          "en",
+          "pt",
+          "en",
+          "pt"
+        ],
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -21,7 +26,6 @@
         "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/images/adaptive-icon.png"
       },
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.luiz.correa.dev.ihdratei"
     },
@@ -51,15 +55,23 @@
         {
           "icon": "./assets/images/icon.png",
           "color": "#2badee",
-          "sounds": ["./assets/sounds/water_sound.wav"]
+          "sounds": [
+            "./assets/sounds/water_sound.wav"
+          ]
         }
       ],
       [
         "expo-localization",
         {
           "supportedLocales": {
-            "ios": ["en", "pt"],
-            "android": ["en", "pt"]
+            "ios": [
+              "en",
+              "pt"
+            ],
+            "android": [
+              "en",
+              "pt"
+            ]
           }
         }
       ]
@@ -75,7 +87,7 @@
       }
     },
     "runtimeVersion": {
-      "policy": "appVersion"
+      "policy": "fingerprint"
     },
     "updates": {
       "url": "https://u.expo.dev/2b30d43a-551e-4b8c-a1b1-d264b3687312"
