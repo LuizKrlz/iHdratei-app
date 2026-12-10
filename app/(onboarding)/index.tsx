@@ -21,8 +21,6 @@ import Animated, {
   withDelay,
   withTiming,
 } from "react-native-reanimated";
-import { SafeAreaView } from "react-native-safe-area-context";
-
 export default function Onboarding() {
   const router = useRouter();
   const colorScheme = useColorScheme();
@@ -186,7 +184,7 @@ export default function Onboarding() {
         </View>
 
         {/* Bottom Section */}
-        <View className="relative z-10 px-8 pb-10 flex flex-col items-center">
+        <View className="relative z-10 px-8 pb-safe-offset-10 flex flex-col items-center">
           {/* Progress Indicators */}
           <ProgressIndicators currentStep={1} totalSteps={3} />
 
@@ -203,9 +201,6 @@ export default function Onboarding() {
               {t("onboarding.welcome.getStarted")}
             </Text>
           </Pressable>
-
-          {/* Bottom Divider */}
-          <SafeAreaView edges={["bottom"]} />
         </View>
       </View>
     </View>

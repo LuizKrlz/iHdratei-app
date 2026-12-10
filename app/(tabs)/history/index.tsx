@@ -217,7 +217,10 @@ export default function History() {
 
   return (
     <Container>
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        className="flex-1 bg-background-light dark:bg-background-dark"
+        showsVerticalScrollIndicator={false}
+      >
         <View className="flex items-center px-4 py-4 pt-6 justify-center sticky top-0 z-20 bg-background-light/95 dark:bg-background-dark/95">
           <Text className="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em]">
             {t("history.title")}

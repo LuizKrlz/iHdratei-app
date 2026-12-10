@@ -1,13 +1,21 @@
-import React from "react";
-import {
-  SafeAreaView,
-  SafeAreaViewProps,
-} from "react-native-safe-area-context";
+import { cn } from "@/utils/cn";
+import { ReactNode } from "react";
+import { View } from "react-native";
 
-export function Container({ children }: SafeAreaViewProps) {
+type ContainerProps = {
+  children: ReactNode;
+  className?: string;
+};
+
+export function Container({ children, className }: ContainerProps) {
   return (
-    <SafeAreaView className={`flex-1 bg-background-light dark:bg-deep-blue`}>
+    <View
+      className={cn(
+        "flex-1 bg-background-light pt-safe dark:bg-deep-blue",
+        className
+      )}
+    >
       {children}
-    </SafeAreaView>
+    </View>
   );
 }

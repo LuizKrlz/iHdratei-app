@@ -31,8 +31,6 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
-import { SafeAreaView } from "react-native-safe-area-context";
-
 const DEFAULT_FREQUENCY = 60; // minutes
 const DEFAULT_WAKE_UP_TIME = "08:00";
 const DEFAULT_BED_TIME = "22:00";
@@ -199,9 +197,8 @@ export default function OnboardingReminders() {
       />
 
       <View
-        className={`relative flex-1 w-full flex-col overflow-hidden bg-background-light dark:bg-deep-blue `}
+        className="relative flex-1 w-full flex-col overflow-hidden bg-background-light pt-safe dark:bg-deep-blue"
       >
-        <SafeAreaView edges={["top"]} />
         {/* Light Leak Effects - Top Left */}
         <View className="absolute top-0 left-0 w-96 h-96" pointerEvents="none">
           <AnimatedLightLeakCircle

@@ -1,6 +1,5 @@
 import { MaterialIcons } from "@expo/vector-icons";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { LogItem } from "./LogItem";
 
 interface LogData {
@@ -44,7 +43,7 @@ export function ViewAllModal({
           className="absolute bottom-0 left-0 right-0 bg-background-light dark:bg-background-dark rounded-t-3xl"
           style={{ maxHeight: "90%" }}
         >
-          <SafeAreaView edges={["bottom"]} className="flex-1">
+          <View className="flex-1 pb-safe">
             {/* Modal Header */}
             <View className="flex-row items-center justify-between px-4 py-4 border-b border-gray-200 dark:border-white/10">
               <Text className="text-slate-900 dark:text-white text-lg font-bold">
@@ -86,7 +85,7 @@ export function ViewAllModal({
                 </View>
               )}
             </ScrollView>
-          </SafeAreaView>
+          </View>
         </View>
       </View>
     </Modal>
