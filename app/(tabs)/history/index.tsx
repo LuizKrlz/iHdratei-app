@@ -219,6 +219,7 @@ export default function History() {
     <Container>
       <ScrollView
         className="flex-1 bg-background-light dark:bg-background-dark"
+        contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
       >
         <View className="flex items-center px-4 py-4 pt-6 justify-center sticky top-0 z-20 bg-background-light/95 dark:bg-background-dark/95">

@@ -122,6 +122,7 @@ export default function DayDetails() {
 
       <ScrollView
         className="flex-1"
+        contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
         contentContainerClassName="pb-8"
       >
