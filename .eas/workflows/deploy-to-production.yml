@@ -39,6 +39,14 @@ jobs:
     params:
       platform: ios
       profile: production
+  submit_ios:
+    name: Enviar iOS para a App Store
+    needs: [build_ios]
+    type: submit
+    environment: production
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}
+      profile: production
   update_android:
     name: Publicar update Android
     needs: [get_android_build]
