@@ -21,7 +21,7 @@ import {
 import { getShortDayNameLocalized } from "@/utils/i18n-formatting";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Platform, ScrollView, Text, View } from "react-native";
 
 type Period = "Day" | "Week" | "Month";
 
@@ -219,7 +219,9 @@ export default function History() {
     <Container>
       <ScrollView
         className="flex-1 bg-background-light dark:bg-background-dark"
-        contentInsetAdjustmentBehavior="automatic"
+        contentContainerClassName={
+          Platform.OS === "ios" ? "pb-safe-offset-16" : undefined
+        }
         showsVerticalScrollIndicator={false}
       >
         <View className="flex items-center px-4 py-4 pt-6 justify-center sticky top-0 z-20 bg-background-light/95 dark:bg-background-dark/95">

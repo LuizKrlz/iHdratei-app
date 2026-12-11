@@ -18,6 +18,7 @@ import { useMemo } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -122,9 +123,10 @@ export default function DayDetails() {
 
       <ScrollView
         className="flex-1"
-        contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
-        contentContainerClassName="pb-8"
+        contentContainerClassName={
+          Platform.OS === "ios" ? "pb-safe-offset-16" : "pb-8"
+        }
       >
         {/* Summary Card */}
         <View className="px-4 pt-4 pb-6">
